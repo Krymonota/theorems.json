@@ -152,6 +152,10 @@ In `theorems.json`, double each backslash as usual for a JSON string.
 ```
 
 The generated Markdown uses single backslashes, as in `$y \gt 1$`.
+Check spacing too. GitHub can turn `\,` into a visible comma even
+when the formula renders. For a thin space before a differential,
+write `f(x)\thinspace \mathrm{d}x` in Markdown.
+
 Regenerate the guide and preview it on GitHub. Keep `source.tex`
 exactly as extracted from the paper.
 
