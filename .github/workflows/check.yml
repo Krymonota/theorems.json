@@ -1,6 +1,7 @@
 name: Check the package and Action
 
 on:
+  public:
   push:
     branches: [main]
   pull_request:
@@ -32,10 +33,33 @@ jobs:
       - name: Check that the bundled Action matches its source
         run: git diff --exit-code -- dist/
       - run: pnpm test
-      - name: Install the tarball in a clean directory
+      - name: Prepare a standalone paper with its own guide
         run: |
-          pnpm pack --pack-destination "$RUNNER_TEMP"
-          mkdir "$RUNNER_TEMP/consumer"
-          cd "$RUNNER_TEMP/consumer"
-          npm install --offline --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP"/*.tgz
-          node_modules/.bin/theorems check --index "$GITHUB_WORKSPACE/examples/minimal/theorems.json" --root "$GITHUB_WORKSPACE"
+          mkdir -p .test-paper/paper
+          cp examples/averages/paper/averages.tex .test-paper/paper/
+          node --input-type=module <<'JS'
+          import { writeFileSync } from "node:fs";
+          import { readIndex, renderGuide } from "./dist/index.js";
+          const index = readIndex("examples/averages/theorems.json");
+          delete index.document;
+          index.results[0].source.file = "paper/averages.tex";
+          writeFileSync(".test-paper/theorems.json", JSON.stringify(index));
+          writeFileSync(".test-paper/THEOREMS.md", renderGuide(index));
+          JS
+      - name: Verify the paper, its guide and coverage
+        uses: ./
+        with:
+          index: .test-paper/theorems.json
+          root: .test-paper
+          guide: THEOREMS.md
+          complete: "true"
+      - name: Install and test the release archive offline
+        run: pnpm check:package
+      - name: Save tested release files
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: theorems-${{ github.sha }}
+          path: release/
+          if-no-files-found: error
+          retention-days: 7

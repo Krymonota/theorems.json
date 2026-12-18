@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "1.0.0",
   "title": "Squaring before or after averaging",
   "verification": "The difference of the two expressions is computed directly in the source. There is no formal proof.",
   "results": [

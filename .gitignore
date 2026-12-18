@@ -3,3 +3,5 @@ node_modules/
 .build/
 dist/cli.js
 dist/index.d.ts
+release/
+.test-paper/

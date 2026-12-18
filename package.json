@@ -1,11 +1,13 @@
 {
   "name": "@krymonota/theorems-json",
-  "version": "0.1.0-dev.0",
-  "private": true,
+  "version": "1.0.0",
   "description": "Search theorem indexes across papers, render reading guides and check optional LaTeX excerpts.",
   "type": "module",
   "license": "(Apache-2.0 AND CC-BY-4.0)",
-  "repository": "github:Krymonota/theorems.json",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Krymonota/theorems.json.git"
+  },
   "engines": {
     "node": ">=24"
   },
@@ -25,12 +27,24 @@
     "dist/index.d.ts",
     "dist/THIRD_PARTY_NOTICES.txt",
     "schema/theorems.schema.json",
-    "LICENSES/"
+    "LICENSES/",
+    "SPECIFICATION.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "docs/",
+    "examples/README.md",
+    "examples/averages/README.md",
+    "examples/averages/theorems.json",
+    "examples/averages/paper/averages.tex",
+    "examples/minimal/README.md",
+    "examples/minimal/theorems.json",
+    "examples/minimal/paper/example.tex"
   ],
   "scripts": {
     "build": "tsc && node scripts/build.mjs",
     "test": "node --test tests/*.test.mjs",
-    "prepack": "pnpm run build"
+    "prepack": "pnpm run build",
+    "check:package": "bash scripts/check-package.sh"
   },
   "devDependencies": {
     "@types/node": "24.19.5",
@@ -39,5 +53,17 @@
     "jsonc-parser": "3.3.1",
     "typescript": "7.1.2"
   },
-  "packageManager": "pnpm@12.30.1"
+  "packageManager": "pnpm@12.30.1",
+  "homepage": "https://github.com/Krymonota/theorems.json#readme",
+  "bugs": {
+    "url": "https://github.com/Krymonota/theorems.json/issues"
+  },
+  "keywords": [
+    "mathematics",
+    "theorems",
+    "latex",
+    "json-schema",
+    "research",
+    "cli"
+  ]
 }

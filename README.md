@@ -16,7 +16,7 @@ An author could put this entry beside the paper as `theorems.json`.
 
 ```json
 {
-  "version": "0.2.0",
+  "version": "1.0.0",
   "title": "Combining readings from two buoys",
   "results": [
     {
@@ -58,7 +58,12 @@ a proof idea, limits on reuse or an exact source revision.
 
 ## Try it locally
 
-From a checkout with Node.js 24 and pnpm, run
+Use Node.js 24 or later. To install the CLI without a registry account,
+download the `.tgz` archive from the [latest release](https://github.com/Krymonota/theorems.json/releases/latest)
+and install it with `npm install --global --ignore-scripts ./NAME.tgz`,
+replacing `NAME.tgz` with the downloaded filename.
+
+To run the examples from a checkout with pnpm, use
 
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts

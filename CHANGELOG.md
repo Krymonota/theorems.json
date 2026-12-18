@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## 1.0.0 (2026-12-18)
 
 - A theorem index with two worked examples and a JSON Schema.
 - A TypeScript library, a command line tool and a GitHub Action that use

@@ -1,6 +1,11 @@
 # Using the command line
 
-Build with Node.js 24 and the pnpm version pinned in `package.json`.
+To use a [release](https://github.com/Krymonota/theorems.json/releases/latest),
+download the archive and `SHA256SUMS`. Compare the archive's SHA-256 hash
+with the matching line in `SHA256SUMS`. Install the local archive as
+described in the [README](../README.md#try-it-locally).
+
+To build from source, use Node.js 24 and the pnpm version in `package.json`.
 Run these commands from the toolkit checkout. The first install normally
 needs a network connection to download packages and release metadata.
 

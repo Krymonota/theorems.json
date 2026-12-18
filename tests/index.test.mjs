@@ -65,7 +65,10 @@ test("a detached index is checked without fetching its schema or source", () => 
 test("the legacy format still requires the proof idea and rejects new fields", () => {
   const data = readIndex("examples/minimal/theorems.json");
   const original = data.results[0];
-  assert.equal(data.version, "0.1.0");
+  for (const version of ["0.1.0", "0.2.0", "1.0.0"]) {
+    assert.equal(parseIndex(JSON.stringify({ ...data, version })).version, version);
+  }
+  data.version = "0.1.0";
   for (const change of [{ idea: undefined }, { cases: readIndex(sample).results[0].cases }]) {
     assert.throws(() => parseIndex(JSON.stringify({
       ...data, results: [{ ...original, ...change }]

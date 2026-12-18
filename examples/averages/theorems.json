@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "1.0.0",
   "title": "Combining readings from two buoys",
   "verification": "The short proof derives the formula and both cases in which the shortcut works.",
   "results": [

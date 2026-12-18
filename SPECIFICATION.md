@@ -8,7 +8,7 @@ Use UTF-8 and unique JSON keys.
 
 ## The minimum
 
-Use `"version": "0.2.0"`, the paper's `title` and a nonempty `results`
+Use `"version": "1.0.0"`, the paper's `title` and a nonempty `results`
 array in reading order. Each result needs five fields.
 
 | Key | What to write |
@@ -125,5 +125,5 @@ and references. Treat third-party TeX and Markdown as untrusted input.
 
 The checker accepts earlier `0.1.0` indexes with their original required
 fields, including the Git revision, verification note and exact TeX.
-They do not need migration. Use the current format for new indexes.
-Older checkers may reject the new format.
+The `0.2.0` draft is also accepted. Use `1.0.0` for new indexes.
+Older checkers may reject a newer format version.
