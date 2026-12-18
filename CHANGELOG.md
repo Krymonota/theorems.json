@@ -9,3 +9,5 @@
   checks and continued support for existing indexes.
 - Search across several files and get verified local source lines with
   `list --locate`.
+- Optional application cases. Use `cases ID --questions-only` to try
+  them before reading the author's answers.

@@ -22,6 +22,13 @@ export type DocumentLocation =
   | { url: string }
   | { file: string };
 
+export interface ApplicationCase {
+  given: string;
+  claim: string;
+  verdict: "supported" | "refuted" | "undetermined";
+  reason: string;
+}
+
 export interface Result {
   id: string;
   title?: string;
@@ -31,6 +38,7 @@ export interface Result {
   idea?: string;
   scope?: string;
   source: Source | Reference;
+  cases?: ApplicationCase[];
 }
 
 export interface TheoremIndex {
@@ -88,6 +96,12 @@ export function parseIndex(text: string): TheoremIndex {
   const places = new Set<string>();
   for (const result of index.results) {
     const { id, source } = result;
+    const cases = new Set<string>();
+    for (const { given, claim } of result.cases ?? []) {
+      const key = JSON.stringify([given.trim(), claim.trim()]);
+      if (cases.has(key)) throw new IndexError("duplicate_case", `${id}: repeated case with the same facts and claim.`);
+      cases.add(key);
+    }
     const location = "tex" in source
       ? `${source.file}#${source.label}`
       : JSON.stringify([source.locator, source.page]);
@@ -276,6 +290,18 @@ export function renderGuide(index: TheoremIndex, sourceBase = ""): string {
     if (item.scope) lines.push("**Scope.** " + item.scope, "");
     if (item.idea) {
       lines.push("<details>", "<summary>Proof idea</summary>", "", item.idea, "", "</details>", "");
+    }
+    if (item.cases) {
+      lines.push("### Does the result apply?", "");
+      for (const [i, example] of item.cases.entries()) {
+        lines.push(
+          `**Case ${i + 1}.** ${example.given}`, "",
+          `**Claim.** ${example.claim}`, "",
+          "<details>", "<summary>Show the answer</summary>", "",
+          `**${example.verdict[0]!.toUpperCase()}${example.verdict.slice(1)}.** ${example.reason}`, "",
+          "</details>", ""
+        );
+      }
     }
     if ("tex" in src) {
       lines.push("[Original statement](" + sourceBase + guidePath(src.file) + ") · \`" + src.label + "\`", "");

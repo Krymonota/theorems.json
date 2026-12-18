@@ -42,7 +42,7 @@ test("duplicate IDs and duplicate source locations are independent errors", () =
 test("schema rejects incomplete entries, extra fields and nonportable paths", () => {
   const data = readIndex(sample);
   const entry = data.results[0];
-  for (const change of [{ scope: " " }, { idea: undefined }, { unsupported: true }]) {
+  for (const change of [{ scope: " " }, { conclusion: undefined }, { unsupported: true }]) {
     assert.throws(() => parseIndex(JSON.stringify({
       ...data, results: [{ ...entry, ...change }]
     })), { code: "schema" });
@@ -60,4 +60,38 @@ test("a detached index is checked without fetching its schema or source", () => 
   assert.equal(search(parsed, "mean BUOY").length, 1);
   assert.throws(() => parseIndex('{"title":"a","\\u0074itle":"b"}'), { code: "duplicate_key" });
   assert.throws(() => parseIndex("{/* comment */}"), { code: "json" });
+});
+
+test("the legacy format still requires the proof idea and rejects new fields", () => {
+  const data = readIndex("examples/minimal/theorems.json");
+  const original = data.results[0];
+  assert.equal(data.version, "0.1.0");
+  for (const change of [{ idea: undefined }, { cases: readIndex(sample).results[0].cases }]) {
+    assert.throws(() => parseIndex(JSON.stringify({
+      ...data, results: [{ ...original, ...change }]
+    })), { code: "schema" });
+  }
+});
+
+test("case annotations require an explanation and a single verdict per scenario", () => {
+  const data = readIndex(sample);
+  const entry = data.results[0];
+  const item = entry.cases[0];
+  for (const change of [{ given: " " }, { reason: undefined }, { verdict: "maybe" }]) {
+    entry.cases = [{ ...item, ...change }];
+    assert.throws(() => parseIndex(JSON.stringify(data)), { code: "schema" });
+  }
+  entry.cases = [item, { ...item, verdict: "refuted" }];
+  assert.throws(() => parseIndex(JSON.stringify(data)), { code: "duplicate_case" });
+});
+
+test("the buoy cases separate equal, unequal and unknown counts", () => {
+  const [yes, no, unknown] = readIndex(sample).results[0].cases;
+  const pooled = (a, b) => (10 * a + 20 * b) / (a + b);
+  assert.equal(yes.claim, no.claim);
+  assert.equal(no.claim, unknown.claim);
+  assert.equal(pooled(10, 10), 15);
+  assert.equal(pooled(10, 30), 17.5);
+  assert.deepEqual([yes.verdict, no.verdict, unknown.verdict], ["supported", "refuted", "undetermined"]);
+  assert.match(unknown.reason, /15 °C.*17\.5 °C/);
 });

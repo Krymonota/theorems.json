@@ -103,7 +103,8 @@
                   "pattern": "^[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*\\.tex$"
                 }
               }
-            }
+            },
+            "cases": false
           }
         }
       }
@@ -214,6 +215,41 @@
               "$ref": "#/$defs/tex"
             }
           ]
+        },
+        "cases": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/case"
+          }
+        }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "given",
+        "claim",
+        "verdict",
+        "reason"
+      ],
+      "properties": {
+        "given": {
+          "$ref": "#/$defs/text"
+        },
+        "claim": {
+          "$ref": "#/$defs/text"
+        },
+        "verdict": {
+          "enum": [
+            "supported",
+            "refuted",
+            "undetermined"
+          ]
+        },
+        "reason": {
+          "$ref": "#/$defs/text"
         }
       }
     }

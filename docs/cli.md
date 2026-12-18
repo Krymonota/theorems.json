@@ -63,6 +63,22 @@ With positional files, `list --json` adds `index`, `paper` and any available
 and inclusive. If any input fails, the command returns an error without
 printing a partial list. A successful search with no matches returns `[]`.
 
+## Try a case without seeing the answer
+
+Some entries include examples of when a claim follows, fails or
+remains undecided. From the toolkit checkout, run
+
+```sh
+node dist/cli.js cases pooled-mean --index examples/averages/theorems.json --questions-only
+node dist/cli.js cases pooled-mean --index examples/averages/theorems.json
+```
+
+The first command prints only the facts and claims. The second includes
+the author's verdicts and reasons. Both accept `--json`. An entry without
+cases returns an empty array in JSON mode. For a blind exercise, give
+the reader only the first output. The original index and `show --json`
+contain the answers.
+
 ## Check a LaTeX excerpt
 
 Try these commands from the toolkit root after building. Both examples

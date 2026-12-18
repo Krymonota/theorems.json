@@ -13,6 +13,8 @@ Read a paper
     --query TEXT              Match all search terms, ignoring case.
     --locate                  Verify matched excerpts and print local line numbers.
   show ID                     Show a result and its source reference.
+  cases ID                    Read the application cases for a result.
+    --questions-only          Omit verdicts and reasons for a blind exercise.
 
 Prepare an index
   extract FILE LABEL          Copy one labelled theorem from a relative TeX path to stdout.
@@ -44,7 +46,7 @@ Commands never edit a file. Exit codes: 0 success, 1 invalid input or missing re
 const options = {
   index: { type: "string" }, root: { type: "string" }, query: { type: "string" },
   guide: { type: "string" }, complete: { type: "boolean" }, json: { type: "boolean" },
-  locate: { type: "boolean" },
+  locate: { type: "boolean" }, "questions-only": { type: "boolean" },
   "index-only": { type: "boolean" },
   help: { type: "boolean", short: "h" }, version: { type: "boolean", short: "v" },
 } as const;
@@ -52,6 +54,7 @@ const options = {
 const commands: Record<string, [number | null, string[]]> = {
   list: [null, ["index", "query", "json", "locate", "root"]],
   show: [1, ["index", "json"]],
+  cases: [1, ["index", "json", "questions-only"]],
   extract: [2, ["root", "json"]],
   check: [0, ["index", "root", "guide", "complete", "index-only", "json"]],
   render: [0, ["index"]],
@@ -144,11 +147,23 @@ function run(args: string[]) {
   }
   const index = readIndex(values.index);
   if (cmd === "render") return process.stdout.write(renderGuide(index));
-  if (cmd === "show") {
+  if (cmd === "show" || cmd === "cases") {
     const item = index.results.find(entry => entry.id === params[0]);
     if (!item) {
       const file = values.index ?? "theorems.json";
       throw new IndexError("not_found", `No result with ID ${params[0]} in ${file}. Check the index path or run theorems list.`);
+    }
+    if (cmd === "cases") {
+      const cases = item.cases ?? [];
+      if (values.json) return print(values["questions-only"]
+        ? cases.map(({ given, claim }) => ({ given, claim }))
+        : cases);
+      if (!cases.length) return console.log("No cases for this result.");
+      for (const [i, example] of cases.entries()) {
+        const answer = values["questions-only"] ? "" : `\n${example.verdict}: ${example.reason}`;
+        console.log(`${i + 1}. ${example.given}\nClaim: ${example.claim}${answer}`);
+      }
+      return;
     }
     if (values.json) return print({
       ...(index.version !== "0.1.0" ? { paper: index.title } : {}),
@@ -164,6 +179,7 @@ function run(args: string[]) {
       item.scope && "Scope: " + item.scope,
       item.idea && "Proof idea: " + item.idea,
       index.verification && "Verification: " + index.verification,
+      item.cases && `Application cases: ${item.cases.length}. See theorems cases ${item.id}.`,
       "Source: " + location,
       "tex" in src && src.tex,
     ].filter(Boolean).join("\n\n"));

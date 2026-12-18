@@ -78,6 +78,26 @@ commit ID. Pin a commit that already contains the manuscript. A later
 commit can add the index. Check the revision separately. A commit
 identifies a source version and says nothing about publication status.
 
+## Optional application cases
+
+A result may include a nonempty `cases` array. Give each case the facts
+in `given`, a precise `claim`, one `verdict` and a short `reason`.
+
+| Verdict | What the author means |
+| --- | --- |
+| `supported` | The facts and the result imply the claim. Show the inference. |
+| `refuted` | The claim is false. Give a calculation, contradiction or counterexample. |
+| `undetermined` | The information supplied does not settle the claim. Explain what is missing or show two compatible outcomes. |
+
+A failed hypothesis alone does not refute a claim. Compare the
+[three buoy cases](examples/averages/#does-the-result-apply). They keep
+the claim fixed and change only the information about the counts.
+
+Cases are author annotations. They do not change the theorem, enter
+the search text or certify the answers. Within one result, repeat
+neither the same facts and claim nor a conflicting verdict for them.
+The checker compares the pair of strings after trimming their edges.
+
 ## What the checks establish
 
 - `check --index-only` checks structure, keys, IDs and source references

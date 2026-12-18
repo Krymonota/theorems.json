@@ -152,6 +152,7 @@ test("show and extract include the original source without changing the index", 
   const shown = cli(workspace, "show", entry.id, "--json");
   assertSuccess(shown);
   assert.deepEqual(JSON.parse(shown.stdout), {
+    paper: index.title,
     document: index.document,
     verification: index.verification,
     result: entry,
@@ -394,4 +395,30 @@ For real $x$ we have
   assertJsonError(cli(workspace, "extract", entry.file, "eq:display", "--json"), 1, "label");
   writeFileSync(source, display.replace("eq:display", "th:direct"));
   assertJsonError(cli(workspace, "extract", entry.file, "th:direct", "--json"), 1, "label");
+});
+
+test("blind exercises reveal only facts and claims, never the answer key", t => {
+  const { workspace, index, indexPath } = fixture(t);
+  const item = index.results[0];
+  const blind = cli(workspace, "cases", item.id, "--questions-only", "--json");
+  assertSuccess(blind);
+  assert.deepEqual(JSON.parse(blind.stdout), item.cases.map(({ given, claim }) => ({ given, claim })));
+  const text = cli(workspace, "cases", item.id, "--questions-only");
+  assertSuccess(text);
+  for (const { given, claim, verdict, reason } of item.cases) {
+    assert.ok(text.stdout.includes(given));
+    assert.ok(text.stdout.includes(claim));
+    assert.ok(!text.stdout.includes(verdict));
+    assert.ok(!text.stdout.includes(reason));
+  }
+  const key = cli(workspace, "cases", item.id, "--json");
+  assertSuccess(key);
+  assert.deepEqual(JSON.parse(key.stdout), item.cases);
+  const guide = renderGuide(index);
+  assert.equal(guide.match(/<summary>Show the answer<\/summary>/g).length, item.cases.length);
+  assertJsonError(cli(workspace, "show", item.id, "--questions-only", "--json"), 2, "usage");
+  assertJsonError(cli(workspace, "cases", "missing", "--json"), 1, "not_found");
+  delete item.cases;
+  writeFileSync(indexPath, JSON.stringify(index));
+  assert.deepEqual(JSON.parse(cli(workspace, "cases", item.id, "--json").stdout), []);
 });

@@ -49,6 +49,10 @@ to validate the index. The checker cannot verify a PDF page reference.
   The checker flags a changed quotation. Review the summary and proof
   yourself. A page reference alone cannot be checked this way.
 
+[Try three cases without seeing the answers](examples/averages/#does-the-result-apply).
+Each asks whether the mean is 15 °C. Only the information about the
+number of readings changes.
+
 The [specification](SPECIFICATION.md) explains how to add a paper link,
 a proof idea, limits on reuse or an exact source revision.
 
