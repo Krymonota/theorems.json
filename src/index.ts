@@ -111,7 +111,17 @@ function inside(root: string, file: string): string {
 }
 
 export function readIndex(path = "theorems.json"): TheoremIndex {
-  return parseIndex(readText(path));
+  return parseIndex(requireFile(() => readText(path),
+    `No index at ${path}. Start in the paper repository or use --index FILE.`));
+}
+
+function requireFile<T>(read: () => T, hint: string): T {
+  try {
+    return read();
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") throw new IndexError("input", hint);
+    throw error;
+  }
 }
 
 interface Block {
@@ -120,7 +130,8 @@ interface Block {
 }
 
 function readTheorems(root: string, file: string) {
-  const text = readText(inside(root, file));
+  const text = requireFile(() => readText(inside(root, file)),
+    `No source file at ${file}. Check the source root and the path in the index.`);
   const parts: Block[] = [];
   const labels = new Map<string, Block | null>();
   const nested: string[] = [];
@@ -259,7 +270,9 @@ export function checkIndex(options: CheckOptions = {}) {
     throw new IndexError("options", "Index-only validation cannot check a root, guide or coverage.");
   }
   const file = options.index ?? "theorems.json";
-  const path = workspace ? inside(workspace, file) : resolve(file);
+  const path = workspace
+    ? requireFile(() => inside(workspace, file), `No index at ${file}. Check the Action's index input.`)
+    : resolve(file);
   const index = readIndex(path);
   const root = workspace
     ? inside(workspace, options.root ?? ".")
@@ -274,7 +287,8 @@ export function checkIndex(options: CheckOptions = {}) {
     }
   }
   if (complete) {
-    const paper = inside(root, "paper");
+    const paper = requireFile(() => inside(root, "paper"),
+      "Complete coverage requires a paper/ directory under the source root.");
     for (const file of readdirSync(paper).sort()) {
       if (!file.endsWith(".tex")) continue;
       const name = "paper/" + file;
@@ -286,8 +300,12 @@ export function checkIndex(options: CheckOptions = {}) {
       }
     }
   }
-  if (guide && readText(inside(root, guide)) !== renderGuide(index)) {
-    throw new IndexError("stale_guide", `${guide} is out of date. Regenerate it with theorems render.`);
+  if (guide) {
+    const actual = requireFile(() => readText(inside(root, guide)),
+      `No guide at ${guide}. Create it with theorems render or omit the guide check.`);
+    if (actual !== renderGuide(index)) {
+      throw new IndexError("stale_guide", `${guide} is out of date. Regenerate it with theorems render.`);
+    }
   }
   return { ok: true, results: index.results.length, sources: !indexOnly, complete, guide: guide ?? null };
 }

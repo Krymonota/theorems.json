@@ -255,6 +255,18 @@ test("Action checks the workspace and reports failures as GitHub annotations", (
   assert.equal(action(workspace, { INPUT_COMPLETE: "invalid" }).status, 1);
 });
 
+test("missing inputs point readers to the file or command they need", t => {
+  const { workspace, indexPath, guidePath, source } = fixture(t);
+  rmSync(guidePath);
+  assert.match(action(workspace).stdout, /No guide at THEOREMS.md.*theorems render/);
+  assertSuccess(cli(workspace, "check"));
+  rmSync(source);
+  assert.match(cli(workspace, "check").stderr, /averages\.tex.*source root/);
+  rmSync(indexPath);
+  assert.match(cli(workspace, "list").stderr, /No index at theorems\.json.*--index/);
+  assert.match(action(workspace).stdout, /No index at theorems\.json.*index input/);
+});
+
 test("Action rejects external paths and symlinks for index, source, root and guide", (t) => {
   const { temp, workspace, source, indexPath, guidePath } = fixture(t);
   const outsideIndex = join(temp, "external.json");
