@@ -1,0 +1,12 @@
+Code, JSON Schema, CLI, GitHub Action and build scripts
+Copyright 2026 Niklas Friedrich Gerstner
+Licensed under the Apache License, Version 2.0.
+See LICENSES/Apache-2.0.txt.
+
+Specification, documentation and original examples
+Copyright 2026 Niklas Friedrich Gerstner
+Licensed under Creative Commons Attribution 4.0 International.
+See LICENSES/CC-BY-4.0.txt.
+
+Bundled third-party code retains its own licenses.
+See dist/THIRD_PARTY_NOTICES.txt.
