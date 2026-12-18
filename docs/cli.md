@@ -34,6 +34,28 @@ Use `--index PATH` to select a different index. Add `--json` to
 `show --json` includes the source revision, verification note and
 complete result. `theorems schema` prints the bundled schema.
 
+## Find results across papers
+
+From a directory containing several paper repositories, run
+
+```sh
+theorems list */theorems.json --query "upper bound" --locate
+```
+
+Each match names its index, ID, question and source. Use the ID and
+index together with `theorems show ID --index PATH`. The same ID may
+mean something else in another paper.
+
+`--locate` compares the matched statements with local TeX and prints
+their line ranges. Look around the statement for definitions, examples
+and stronger special cases. Omit the flag if you only have the indexes.
+An empty result does not rule out a relevant passage in the paper.
+
+With positional files, `list --json` adds `index` and `document` to each
+match. With `--locate`, `source.line` and `source.endLine` are one-based
+and inclusive. If any input fails, the command returns an error without
+printing a partial list. A successful search with no matches returns `[]`.
+
 ## Prepare and check a guide
 
 ```sh

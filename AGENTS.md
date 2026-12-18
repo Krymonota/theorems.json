@@ -10,14 +10,21 @@ Start in the paper repository. Use the installed `theorems` command
 or replace it with `node /path/to/theorems.json/dist/cli.js` from a
 built checkout of this project.
 
+In the toolkit itself, try `node dist/cli.js list examples/*/theorems.json --root . --locate`.
+Its two indexes live under `examples/`. In a collection of paper repositories,
+use `theorems list */theorems.json --locate --json`. Keep each result ID
+with its index path. IDs can repeat across papers.
+
 1. Run `theorems list --json`. Add `--query "mean"` to narrow the list.
-   Search matches words in the entry. Try other terms before concluding
-   that no theorem applies.
+   Search matches words in the entry. If nothing matches, try different
+   terms and search the original text. The index may omit relevant results.
 2. Run `theorems show ID --json` with an ID from the list. Read the
    assumptions, conclusion and scope together. Identify what is fixed,
    what can be chosen and what must hold for every choice.
 3. Locate `result.source.file` and `result.source.label` at the repository
-   and revision in `document`. Check notation and any referenced equations.
+   and revision in `document`. Check definitions and referenced equations.
+   For numerical questions, look for a sharper value in nearby tables,
+   examples or the proof.
    If the source is unavailable, say what you could verify from the index.
 4. Cite the paper and the exact theorem or lemma. Give a source link at
    the recorded revision when useful. Explain any missing assumption

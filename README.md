@@ -6,9 +6,9 @@ and see which assumptions they need to check before using it.
 
 An abstract describes a paper as a whole. A result you could use may
 appear only halfway through it. Authors can give that result its own
-entry in `theorems.json`. Readers can browse a guide generated from the
-file. Search tools and AI assistants can use the same entries to compare
-results across papers and point readers to the original statements.
+entry in `theorems.json`. The same file gives readers a short guide,
+lets search tools and AI assistants locate results across papers, and
+flags quoted statements that have changed in the LaTeX source.
 
 ## What does one entry look like?
 
@@ -44,14 +44,15 @@ Build once, then try these commands on the example.
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts
 pnpm build
-node dist/cli.js list --index examples/averages/theorems.json --query average
+node dist/cli.js list examples/*/theorems.json --root . --locate
 node dist/cli.js show pooled-mean --index examples/averages/theorems.json
 node dist/cli.js check --index examples/averages/theorems.json --root .
 ```
 
-The last three commands find a question, show the answer and
-its source, then compare the quoted theorem with the local TeX.
-A reader still needs to check the summary and the proof.
+The first example command lists both questions with their source lines.
+The next shows one answer and the original statement. The last checks
+the quoted text against the local TeX. A reader still needs to check
+the summary and the proof.
 
 ## Add an index to a paper
 

@@ -110,6 +110,41 @@ test("list shows questions and source references, and a query may return zero re
   assert.deepEqual(JSON.parse(empty.stdout), []);
 });
 
+test("list locates statements across papers without mixing up repeated IDs", (t) => {
+  const { workspace, source, index } = fixture(t);
+  const other = join(workspace, "second paper");
+  mkdirSync(join(other, "paper"), { recursive: true });
+  const secondFile = join(other, "paper", "averages.tex");
+  const text = readFileSync(source, "utf8");
+  writeFileSync(secondFile, "% header\r\n" + text.replaceAll("\n", "\r\n"));
+  const otherIndex = structuredClone(index);
+  otherIndex.document.revision = "a".repeat(40);
+  writeFileSync(join(other, "theorems.json"), JSON.stringify(otherIndex));
+  const paths = ["theorems.json", "second paper/theorems.json"];
+  const result = cli(workspace, "list", ...paths, "--locate", "--query", "pooled mean", "--json");
+  assertSuccess(result);
+  const hits = JSON.parse(result.stdout);
+  assert.deepEqual(hits.map(item => item.index), paths);
+  assert.deepEqual(hits.map(item => item.document), [index.document, otherIndex.document]);
+  assert.equal(hits[0].id, hits[1].id);
+  assert.equal(hits[1].source.line, hits[0].source.line + 1);
+  for (const [i, file] of [source, secondFile].entries()) {
+    const { line, endLine } = hits[i].source;
+    const lines = readFileSync(file, "utf8").split(/\r?\n/);
+    assert.equal(lines.slice(line - 1, endLine).join("\n"), index.results[0].source.tex);
+  }
+  const plain = cli(workspace, "list", ...paths, "--locate");
+  assertSuccess(plain);
+  assert.match(plain.stdout, /second paper[\\/]paper[\\/]averages\.tex:\d+-\d+#pooled-mean/);
+
+  writeFileSync(secondFile, text.replace("nonempty", "empty"));
+  assertJsonError(cli(workspace, "list", ...paths, "--locate", "--json"), 1, "stale_source");
+  assertSuccess(cli(workspace, "list", ...paths));
+  assertJsonError(cli(workspace, "list", ...paths, "--index", paths[0], "--json"), 2, "usage");
+  assertJsonError(cli(workspace, "list", "--root", ".", "--json"), 2, "usage");
+  assertJsonError(cli(workspace, "list", ...paths, "missing.json", "--json"), 1, "input");
+});
+
 test("show and extract include the original source without changing the index", (t) => {
   const { workspace, indexPath, index } = fixture(t);
   const initial = readFileSync(indexPath, "utf8");

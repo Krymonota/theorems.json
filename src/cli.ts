@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
-import { checkIndex, extract, IndexError, readIndex, renderGuide, schema, search, version } from "./index.js";
+import { dirname, join } from "node:path";
+import { checkIndex, extract, IndexError, locate, readIndex, renderGuide, schema, search, version } from "./index.js";
 
 const help = `Usage: theorems <command> [options]
 
 Read a paper
-  list [--query TEXT]         List questions in paper order. All search terms must match.
+  list [FILE ...]             List questions from one or more theorem indexes.
+    --query TEXT              Match all search terms, ignoring case.
+    --locate                  Verify matched excerpts and print local line numbers.
   show ID                     Show one result, its limits and the original theorem.
 
 Prepare an index
@@ -21,13 +24,14 @@ Verify an index
 
 Options
   --index FILE                Index to read (default: theorems.json).
-  --root DIR                  Source root for check or extract (index directory or cwd).
+  --root DIR                  Source root for check, extract or list --locate.
   --json                      Structured list, show, extract or check output and errors.
   -h, --help                  Show this help.
   -v, --version               Print the tool version.
 
 Examples
   theorems list --query "average"
+  theorems list */theorems.json --locate
   theorems show pooled-mean --json
   theorems extract paper/averages.tex pooled-mean --json
   theorems check --complete --guide THEOREMS.md
@@ -37,12 +41,13 @@ Commands never edit a file. Exit codes: 0 success, 1 invalid input or missing re
 const options = {
   index: { type: "string" }, root: { type: "string" }, query: { type: "string" },
   guide: { type: "string" }, complete: { type: "boolean" }, json: { type: "boolean" },
+  locate: { type: "boolean" },
   "index-only": { type: "boolean" },
   help: { type: "boolean", short: "h" }, version: { type: "boolean", short: "v" },
 } as const;
 
-const commands: Record<string, [number, string[]]> = {
-  list: [0, ["index", "query", "json"]],
+const commands: Record<string, [number | null, string[]]> = {
+  list: [null, ["index", "query", "json", "locate", "root"]],
   show: [1, ["index", "json"]],
   extract: [2, ["root", "json"]],
   check: [0, ["index", "root", "guide", "complete", "index-only", "json"]],
@@ -58,6 +63,41 @@ function print(value: unknown): void {
   console.log(JSON.stringify(value, null, 2));
 }
 
+interface ListOptions {
+  index?: string;
+  root?: string;
+  query?: string;
+  locate?: boolean;
+  json?: boolean;
+}
+
+function list(params: string[], values: ListOptions) {
+  if (params.length && values.index) usage("Use either positional index paths or --index.");
+  if (values.root && !values.locate) usage("Use --root with list --locate.");
+  const files = params.length ? params : [values.index ?? "theorems.json"];
+  // Collect first so an unreadable index cannot produce a partial answer.
+  const results = files.flatMap(file => {
+    const index = readIndex(file);
+    const items = search(index, values.query);
+    const root = values.root ?? dirname(file);
+    const ranges = values.locate ? locate(items, root) : undefined;
+    return items.map(({ id, title, question, source }, i) => ({
+      ...(params.length ? { index: file, document: index.document } : {}),
+      id, title, question,
+      source: { file: source.file, label: source.label, ...ranges?.[i] },
+    }));
+  });
+  if (values.json) return print(results);
+  if (!results.length) return console.log("No matching results.");
+  for (const item of results) {
+    const { file, label, line, endLine } = item.source;
+    const root = values.root ?? dirname(item.index ?? values.index ?? "theorems.json");
+    const location = line ? `${join(root, file)}:${line}-${endLine}` : file;
+    const origin = item.index ? `${item.index}  ` : "";
+    console.log(`${origin}${item.id}  ${item.question}  [${location}#${label}]`);
+  }
+}
+
 function run(args: string[]) {
   const { values, positionals: [cmd, ...params] } = parseArgs({
     args, options, allowPositionals: true, strict: true
@@ -66,11 +106,12 @@ function run(args: string[]) {
   if (values.version) return console.log(version);
   if (!cmd || !Object.hasOwn(commands, cmd)) usage("Expected a command.");
   const [count, allowed] = commands[cmd]!;
-  if (params.length !== count) usage(`${cmd} expects ${count} positional argument(s).`);
+  if (count !== null && params.length !== count) usage(`${cmd} expects ${count} positional argument(s).`);
   for (const [key, value] of Object.entries(values)) {
     if (!allowed.includes(key) || value === "") usage(`Invalid --${key} for ${cmd}.`);
   }
   if (cmd === "schema") return print(schema());
+  if (cmd === "list") return list(params, values);
   if (cmd === "extract") {
     const source = extract(params[0]!, params[1]!, values.root);
     return values.json ? print(source) : console.log(source.tex);
@@ -88,7 +129,10 @@ function run(args: string[]) {
   if (cmd === "render") return process.stdout.write(renderGuide(index));
   if (cmd === "show") {
     const item = index.results.find(entry => entry.id === params[0]);
-    if (!item) throw new IndexError("not_found", `No result with ID ${params[0]}. Try theorems list.`);
+    if (!item) {
+      const file = values.index ?? "theorems.json";
+      throw new IndexError("not_found", `No result with ID ${params[0]} in ${file}. Check the index path or run theorems list.`);
+    }
     if (values.json) return print({ document: index.document, verification: index.verification, result: item });
     console.log([
       item.title, item.question,
@@ -102,11 +146,6 @@ function run(args: string[]) {
     ].join("\n\n"));
     return;
   }
-  const results = search(index, values.query).map(({ id, title, question, source }) =>
-    ({ id, title, question, source: { file: source.file, label: source.label } }));
-  if (values.json) return print(results);
-  if (!results.length) return console.log("No matching results.");
-  for (const item of results) console.log(`${item.id}  ${item.question}`);
 }
 
 const args = process.argv.slice(2);

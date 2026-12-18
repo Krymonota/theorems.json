@@ -186,6 +186,37 @@ export function search(index: TheoremIndex, query = ""): Result[] {
   });
 }
 
+// Parse a file only once even when several results share it.
+function sourceReader(root: string) {
+  const cache = new Map<string, ReturnType<typeof readTheorems>>();
+  function load(file: string) {
+    const cached = cache.get(file);
+    if (cached) return cached;
+    const parsed = readTheorems(root, file);
+    cache.set(file, parsed);
+    return parsed;
+  }
+  function match({ id, source }: Result) {
+    const parsed = load(source.file);
+    const block = parsed.select(source.label);
+    if (block.tex !== source.tex) {
+      throw new IndexError("stale_source", `${id}: review the changed theorem at ${source.file}#${source.label}.`);
+    }
+    return { parsed, block };
+  }
+  return { load, match };
+}
+
+/** Return one-based, inclusive line ranges after comparing the exact local statements. */
+export function locate(results: readonly Result[], root = ".") {
+  const reader = sourceReader(root);
+  return results.map(result => {
+    const { parsed, block } = reader.match(result);
+    const line = parsed.line(block);
+    return { line, endLine: line + block.tex.split("\n").length - 1 };
+  });
+}
+
 export function renderGuide(index: TheoremIndex, sourceBase = ""): string {
   const lines = ["# " + index.title, ""];
   const multiple = index.results.length > 1;
@@ -234,21 +265,11 @@ export function checkIndex(options: CheckOptions = {}) {
     ? inside(workspace, options.root ?? ".")
     : resolve(options.root ?? dirname(path));
   const checked = new Set<Block>();
-  const cache = new Map<string, ReturnType<typeof readTheorems>>();
-  function load(file: string) {
-    const cached = cache.get(file);
-    if (cached) return cached;
-    const parsed = readTheorems(root, file);
-    cache.set(file, parsed);
-    return parsed;
-  }
+  const reader = sourceReader(root);
   if (!indexOnly) {
-    for (const { id, source } of index.results) {
-      const block = load(source.file).select(source.label);
-      if (block.tex !== source.tex) {
-        throw new IndexError("stale_source", `${id}: review the changed theorem at ${source.file}#${source.label}.`);
-      }
-      if (checked.has(block)) throw new IndexError("duplicate_source", `${id}: theorem already indexed.`);
+    for (const result of index.results) {
+      const { block } = reader.match(result);
+      if (checked.has(block)) throw new IndexError("duplicate_source", `${result.id}: theorem already indexed.`);
       checked.add(block);
     }
   }
@@ -257,7 +278,7 @@ export function checkIndex(options: CheckOptions = {}) {
     for (const file of readdirSync(paper).sort()) {
       if (!file.endsWith(".tex")) continue;
       const name = "paper/" + file;
-      const parsed = load(name);
+      const parsed = reader.load(name);
       for (const block of parsed.parts) {
         if (!checked.has(block)) {
           throw new IndexError("unlisted", `Unlisted theorem in ${name} at line ${parsed.line(block)}.`);
