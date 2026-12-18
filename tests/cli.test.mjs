@@ -313,3 +313,38 @@ test("index-only still enforces the schema and rejects ambiguous JSON keys", (t)
   writeFileSync(indexPath, JSON.stringify(index).replace('"title":', '"title":"Other title","title":'));
   assertJsonError(cli(workspace, "check", "--index-only", "--json"), 1, "duplicate_key");
 });
+
+test("a label on a nested equation cannot stand in for the theorem label", (t) => {
+  const { workspace, source, index, indexPath } = fixture(t);
+  const entry = index.results[0].source;
+  entry.tex = String.raw`\begin{theorem}[A bound]\label{th:bound}
+For real $x$ we have
+\begin{equation}\label{eq:bound}
+  \begin{aligned}
+  x^2 &\ge 0.
+  \end{aligned}
+\end{equation}
+% \end{theorem}
+\end{theorem}`;
+  entry.label = "th:bound";
+  writeFileSync(source, entry.tex);
+  writeFileSync(indexPath, JSON.stringify(index));
+  assertSuccess(cli(workspace, "check", "--complete"));
+  assertJsonError(cli(workspace, "extract", entry.file, "eq:bound", "--json"), 1, "label");
+
+  entry.label = "eq:bound";
+  writeFileSync(indexPath, JSON.stringify(index));
+  assertJsonError(cli(workspace, "check", "--complete", "--json"), 1, "label");
+  assert.equal(action(workspace, { INPUT_GUIDE: "" }).status, 1);
+  writeFileSync(source, entry.tex.replace("\\end{equation}", "\\end{figure}"));
+  assertJsonError(cli(workspace, "check", "--json"), 1, "tex");
+
+  const display = String.raw`\begin {theorem}\label {th:direct}
+\[ x^2 \ge 0 \tag{1}\label{eq:display} \]
+\end {theorem}`;
+  writeFileSync(source, display);
+  assertSuccess(cli(workspace, "extract", entry.file, "th:direct"));
+  assertJsonError(cli(workspace, "extract", entry.file, "eq:display", "--json"), 1, "label");
+  writeFileSync(source, display.replace("eq:display", "th:direct"));
+  assertJsonError(cli(workspace, "extract", entry.file, "th:direct", "--json"), 1, "label");
+});

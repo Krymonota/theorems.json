@@ -40,7 +40,7 @@ moving or renumbering a result. Give a materially different claim a new ID.
 | `idea` | The step that makes the proof work. |
 | `scope` | A tempting inference the theorem leaves undecided or rules out. |
 | `source.file` | Relative path to the TeX file in the pinned repository. |
-| `source.label` | Unique LaTeX label in that file. |
+| `source.label` | Unique LaTeX label on the theorem itself, outside any inner environment. |
 | `source.tex` | Entire literal block from the opening theorem command through its closing command, using LF line endings. |
 
 The pair of file and label must be unique. For a concrete example see
@@ -56,8 +56,10 @@ locations. By default they compare each excerpt with a local TeX file.
 They do not fetch a commit, resolve macros, check proofs or certify that
 the prose is equivalent to the theorem. Check the Git revision separately.
 
-The scanner recognizes literal, non-nested theorem environments with
-unique labels. A theorem can contain a separately labelled equation.
+The scanner recognizes literal, non-nested `theorem` environments. Put
+the label just after `\begin{theorem}` or its optional title. A theorem
+may contain a labelled equation. A label inside an inner environment or
+between `\[` and `\]` cannot identify the theorem.
 The scanner skips line comments and respects escaped backslashes and
 percent signs. It does not interpret verbatim environments, conditionals
 or macro expansions. Avoid these around the indexed commands.

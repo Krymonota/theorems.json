@@ -123,24 +123,34 @@ function readTheorems(root: string, file: string) {
   const text = readText(inside(root, file));
   const parts: Block[] = [];
   const labels = new Map<string, Block | null>();
+  const nested: string[] = [];
   let current: Block | undefined;
 
   // Consume escaped backslashes and percent signs first. Comments may
   // contain commands. Keep offsets into the original for verbatim quotes.
-  const tokens = /\\\\|\\%|%[^\n]*|\\begin\{theorem\}|\\end\{theorem\}|\\label\{([a-zA-Z0-9:_.-]+)\}/g;
+  const tokens = /\\\\|\\%|%[^\n]*|\\(begin|end|label)\s*\{([a-zA-Z0-9:_.@*-]+)\}|\\[\[\]]/g;
   for (const match of text.matchAll(tokens)) {
-    const [token, label] = match;
-    if (label) {
-      // A theorem may contain a separately labelled equation.
-      labels.set(label, labels.has(label) ? null : current ?? null);
-    } else if (token === "\\begin{theorem}") {
+    const [token, command, name] = match;
+    if (command === "label" && name) {
+      // Remember all labels for uniqueness, but only a direct label can
+      // identify the theorem. A nested equation has its own reference.
+      const owner = nested.length ? undefined : current;
+      labels.set(name, labels.has(name) ? null : owner ?? null);
+    } else if (command === "begin" && name === "theorem") {
       if (current) throw new IndexError("tex", `Nested theorem in ${file}.`);
       current = { start: match.index, tex: "" };
-    } else if (token === "\\end{theorem}") {
+    } else if (command === "end" && name === "theorem") {
       if (!current) throw new IndexError("tex", `Unmatched end of theorem in ${file}.`);
+      if (nested.length) throw new IndexError("tex", `Unclosed ${nested.at(-1)} in a theorem in ${file}.`);
       current.tex = text.slice(current.start, match.index + token.length);
       parts.push(current);
       current = undefined;
+    } else if (current && (command === "begin" || token === "\\[")) {
+      nested.push(name ?? "display math");
+    } else if (current && (command === "end" || token === "\\]")) {
+      if (nested.pop() !== (name ?? "display math")) {
+        throw new IndexError("tex", `Unexpected ${token} in a theorem in ${file}.`);
+      }
     }
   }
   if (current) throw new IndexError("tex", `Unclosed theorem in ${file}.`);
@@ -149,7 +159,7 @@ function readTheorems(root: string, file: string) {
     select(label: string) {
       const part = labels.get(label);
       if (!part) {
-        throw new IndexError("label", `Expected one label ${label} inside a theorem in ${file}.`);
+        throw new IndexError("label", `Expected a unique label ${label} directly on a theorem in ${file}.`);
       }
       return part;
     },
