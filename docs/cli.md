@@ -1,7 +1,8 @@
 # Using the command line
 
 Build with Node.js 24 and the pnpm version pinned in `package.json`.
-Run these commands from the toolkit checkout.
+Run these commands from the toolkit checkout. The first install normally
+needs a network connection to download packages and release metadata.
 
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts
@@ -13,26 +14,32 @@ To install the command for use in other directories, run `pnpm pack` and
 install the resulting tarball with `pnpm add -g ./NAME.tgz`, replacing
 `NAME.tgz` with the printed filename. The package includes its runtime
 dependencies. No registry account is needed to use a local tarball.
+For a global install, set up the pnpm bin directory on your `PATH` first.
+You can also call `node /path/to/theorems.json/dist/cli.js` directly.
 
 ## Read a paper
 
-From a repository with a `theorems.json`, run
+Save the [example from the README](../README.md#what-would-i-put-in-the-file)
+as `theorems.json` in an empty directory. From that directory, run
 
 ```sh
-theorems list
 theorems list --query average
 theorems show pooled-mean
+theorems render > THEOREMS.md
+theorems check --index-only --guide THEOREMS.md
 ```
 
-The example ID belongs to the [buoy example](../examples/averages/).
-Use the IDs returned by `list` for other papers. Search ignores case
-and matches all query terms as substrings in the question, summaries,
-title, ID or label. An empty list means no text matched.
+You do not need a Git repository, a network connection or a TeX installation.
+The last command checks the index and guide. It does not read the PDF.
+
+For other papers use the IDs returned by `list`. Search ignores case and
+matches all query terms as substrings in the question, summaries, title,
+ID or source reference. An empty list means no text matched.
 
 Use `--index PATH` to select a different index. Add `--json` to
 `list`, `show`, `extract` or `check` for machine-readable output.
-`show --json` includes the source revision, verification note and
-complete result. `theorems schema` prints the bundled schema.
+`show --json` includes the complete result and any document location
+or verification note the author supplied. `theorems schema` prints the bundled schema.
 
 ## Find results across papers
 
@@ -51,32 +58,44 @@ their line ranges. Look around the statement for definitions, examples
 and stronger special cases. Omit the flag if you only have the indexes.
 An empty result does not rule out a relevant passage in the paper.
 
-With positional files, `list --json` adds `index` and `document` to each
-match. With `--locate`, `source.line` and `source.endLine` are one-based
+With positional files, `list --json` adds `index`, `paper` and any available
+`document` to each match. With `--locate`, `source.line` and `source.endLine` are one-based
 and inclusive. If any input fails, the command returns an error without
 printing a partial list. A successful search with no matches returns `[]`.
 
-## Prepare and check a guide
+## Check a LaTeX excerpt
+
+Try these commands from the toolkit root after building. Both examples
+use paths relative to this repository, so pass `--root .`.
 
 ```sh
-theorems extract paper/averages.tex pooled-mean --json
-theorems check
-theorems render > THEOREMS.md
-theorems check --guide THEOREMS.md --complete
+node dist/cli.js extract examples/averages/paper/averages.tex pooled-mean --json
+node dist/cli.js check --index examples/averages/theorems.json --root .
 ```
 
-- `extract` takes a path and a literal LaTeX label. The JSON object
-  fits the `source` field. Supply your own mathematical summary.
-- `check` compares each excerpt with a local file. It looks next to
-  the index by default. Set `--root DIR` to use another source tree.
-  `extract` uses the working directory unless given `--root`.
-- `--index-only` skips source checks for a detached index. It cannot
-  be combined with a root, guide or coverage check.
-- `render` prints Markdown. Redirecting it replaces the destination.
-  The source paths in the guide are relative to the paper root.
-- `--guide FILE` checks the guide relative to that root.
-  `--complete` also requires all literal theorem environments directly
-  in `paper/*.tex`. Omit this flag for a selective index.
+For your own paper, `theorems extract FILE LABEL --json` prints a whole
+`source` object. Copy it into an entry in place of the reading reference.
+Keep your existing file layout. By default `extract` starts at the working
+directory and `check` starts beside the index. Use `--root DIR` to override
+these defaults. The default `check` expects an excerpt for every entry.
+
+## Update a paper
+
+1. Read the changed statement in context. Update assumptions, conclusion
+   and scope as needed. A text comparison cannot do this for you.
+2. Run `extract` again for each changed quotation. If you record a Git
+   revision, commit the paper before recording its new hash.
+3. Run `theorems render` to preview the guide. Redirect it to `THEOREMS.md`
+   only if you intend to replace that file.
+4. Run `theorems check --guide THEOREMS.md` to compare the guide and
+   excerpts. For an index that includes reading references, use
+   `theorems check --index-only --guide THEOREMS.md`. This skips all
+   source comparisons. Use `list --locate --query ID` for a matched
+   TeX entry. A query can match more than one result.
+
+`--complete` is optional. It checks every literal `theorem` directly in
+`paper/*.tex`. Omit it if you index selected results. A successful check
+does not establish that the mathematics or the recorded revision is correct.
 
 Exit status 0 means success, 1 means an invalid input or missing result,
 and 2 means invalid command usage. With `--json`, errors go to standard

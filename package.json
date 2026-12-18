@@ -2,7 +2,7 @@
   "name": "@krymonota/theorems-json",
   "version": "0.1.0-dev.0",
   "private": true,
-  "description": "Find, check and render a paper's theorem index against its LaTeX source.",
+  "description": "Search theorem indexes across papers, render reading guides and check optional LaTeX excerpts.",
   "type": "module",
   "license": "(Apache-2.0 AND CC-BY-4.0)",
   "repository": "github:Krymonota/theorems.json",

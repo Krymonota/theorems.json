@@ -11,22 +11,33 @@ export interface Source {
   tex: string;
 }
 
+/** A precise place to read, without a claim that the text was checked. */
+export interface Reference {
+  locator: string;
+  page?: number;
+}
+
+export type DocumentLocation =
+  | { repository: string; revision: string }
+  | { url: string }
+  | { file: string };
+
 export interface Result {
   id: string;
-  title: string;
+  title?: string;
   question: string;
   assumptions: string;
   conclusion: string;
-  idea: string;
-  scope: string;
-  source: Source;
+  idea?: string;
+  scope?: string;
+  source: Source | Reference;
 }
 
 export interface TheoremIndex {
-  version: string;
+  version: "0.1.0" | "0.2.0";
   title: string;
-  document: { repository: string; revision: string };
-  verification: string;
+  document?: DocumentLocation;
+  verification?: string;
   results: Result[];
   $schema?: string;
 }
@@ -77,7 +88,9 @@ export function parseIndex(text: string): TheoremIndex {
   const places = new Set<string>();
   for (const result of index.results) {
     const { id, source } = result;
-    const location = `${source.file}#${source.label}`;
+    const location = "tex" in source
+      ? `${source.file}#${source.label}`
+      : JSON.stringify([source.locator, source.page]);
     if (ids.has(id)) throw new IndexError("duplicate_id", `Repeated result ID: ${id}.`);
     if (places.has(location)) throw new IndexError("duplicate_source", `Repeated source: ${location}.`);
     ids.add(id);
@@ -181,7 +194,7 @@ function readTheorems(root: string, file: string) {
 }
 
 export function extract(file: string, label: string, root = "."): Source {
-  if (!/^[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*\.tex$/.test(file) ||
+  if (!/^(?:(?!\.{1,2}\/)[^/\\:<>\x22|\x00-\x1f]+\/)*[^/\\:<>\x22|\x00-\x1f]+\.tex$/.test(file) ||
       !/^[a-zA-Z0-9:_.-]+$/.test(label)) {
     throw new IndexError("source", "Use a relative .tex path and a literal LaTeX label.");
   }
@@ -191,7 +204,8 @@ export function extract(file: string, label: string, root = "."): Source {
 export function search(index: TheoremIndex, query = ""): Result[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   return index.results.filter(({id, title, question, assumptions, conclusion, idea, scope, source}) => {
-    const haystack = [id, title, question, assumptions, conclusion, idea, scope, source.label]
+    const key = "tex" in source ? source.label : source.locator;
+    const haystack = [id, title, question, assumptions, conclusion, idea, scope, key]
       .join(" ").toLowerCase();
     return words.every(word => haystack.includes(word));
   });
@@ -208,6 +222,10 @@ function sourceReader(root: string) {
     return parsed;
   }
   function match({ id, source }: Result) {
+    if (!("tex" in source)) {
+      throw new IndexError("reference_only",
+        `${id} has a reading reference without a TeX excerpt. Use check --index-only for structural checks.`);
+    }
     const parsed = load(source.file);
     const block = parsed.select(source.label);
     if (block.tex !== source.tex) {
@@ -228,8 +246,20 @@ export function locate(results: readonly Result[], root = ".") {
   });
 }
 
+export function formatReference(source: Reference): string {
+  return source.page ? `${source.locator}, PDF page ${source.page}` : source.locator;
+}
+
+function guidePath(file: string): string {
+  return file.split("/").map(part => encodeURIComponent(part)
+    .replaceAll("(", "%28").replaceAll(")", "%29")).join("/");
+}
+
 export function renderGuide(index: TheoremIndex, sourceBase = ""): string {
   const lines = ["# " + index.title, ""];
+  const doc = index.document;
+  if (doc && "url" in doc) lines.push(`[Read the paper](<${doc.url}>)`, "");
+  if (doc && "file" in doc) lines.push(`[Read the paper](${sourceBase}${guidePath(doc.file)})`, "");
   const multiple = index.results.length > 1;
   if (multiple) {
     for (const [i, result] of index.results.entries()) {
@@ -240,17 +270,20 @@ export function renderGuide(index: TheoremIndex, sourceBase = ""): string {
   for (const item of index.results) {
     const src = item.source;
     if (multiple) lines.push(`<a name="result-${item.id}"></a>`, "");
-    lines.push("## " + item.title, "");
-    if (!multiple) lines.push(item.question, "");
-    lines.push(
-      "**Assumptions.** " + item.assumptions, "",
-      "**Result.** " + item.conclusion, "",
-      "**Scope.** " + item.scope, "",
-      "<details>", "<summary>Proof idea</summary>", "", item.idea, "", "</details>", "",
-      "[Original statement](" + sourceBase + src.file + ") · \`" + src.label + "\`", ""
-    );
+    lines.push("## " + (item.title ?? item.question), "");
+    if (!multiple && item.title && item.title !== item.question) lines.push(item.question, "");
+    lines.push("**Assumptions.** " + item.assumptions, "", "**Result.** " + item.conclusion, "");
+    if (item.scope) lines.push("**Scope.** " + item.scope, "");
+    if (item.idea) {
+      lines.push("<details>", "<summary>Proof idea</summary>", "", item.idea, "", "</details>", "");
+    }
+    if ("tex" in src) {
+      lines.push("[Original statement](" + sourceBase + guidePath(src.file) + ") · \`" + src.label + "\`", "");
+    } else {
+      lines.push("**Source.** " + formatReference(src), "");
+    }
   }
-  lines.push("## What was checked", "", index.verification, "");
+  if (index.verification) lines.push("## What was checked", "", index.verification, "");
   return lines.join("\n");
 }
 
@@ -266,8 +299,8 @@ export interface CheckOptions {
 
 export function checkIndex(options: CheckOptions = {}) {
   const { guide, complete = false, indexOnly = false, workspace } = options;
-  if (indexOnly && (guide || complete || options.root || workspace)) {
-    throw new IndexError("options", "Index-only validation cannot check a root, guide or coverage.");
+  if (indexOnly && (complete || options.root || workspace)) {
+    throw new IndexError("options", "Index-only validation cannot check a source root or coverage.");
   }
   const file = options.index ?? "theorems.json";
   const path = workspace

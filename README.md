@@ -1,45 +1,60 @@
 # theorems.json
 
-`theorems.json` is a machine-readable index of the results in a research
-paper. It helps readers **find a theorem that answers their question**
-and see which assumptions they need to check before using it.
+A paper can answer a question its abstract never mentions.
+`theorems.json` gives a result its own entry, with the question it
+answers, the assumptions it needs and a precise place to read it.
 
-An abstract describes a paper as a whole. A result you could use may
-appear only halfway through it. Authors can give that result its own
-entry in `theorems.json`. The same file gives readers a short guide,
-lets search tools and AI assistants locate results across papers, and
-flags quoted statements that have changed in the LaTeX source.
+[Read a sample guide](examples/averages/) · [See the full index](examples/averages/theorems.json) · [Check the proof](examples/averages/paper/averages.tex)
 
-## What does one entry look like?
+## What would I put in the file?
 
-Imagine looking for a way to combine measurements from two buoys.
-You might search for “average of averages” without knowing the term
-*pooled mean*. An author can put both in the same entry.
+Suppose one buoy reports a mean of 10 °C from 10 readings. Another
+reports 20 °C from 30 readings. The average across **buoys** is 15 °C.
+The average across **readings** is 17.5 °C. Which one do you need?
 
-Here is a shortened version of the [sample entry](examples/averages/theorems.json).
+An author could put this entry beside the paper as `theorems.json`.
 
-| Field | What a reader learns |
-| --- | --- |
-| `title` | The pooled mean |
-| `question` | Can I average two averages? |
-| `assumptions` | Each reading counts equally. You know how many readings each buoy supplied. |
-| `conclusion` | Weight each average by its number of readings. |
-| `idea` | Recover the two totals, add them and divide by the total number of readings. |
-| `scope` | Giving each buoy equal weight answers a different question. |
+```json
+{
+  "version": "0.2.0",
+  "title": "Combining readings from two buoys",
+  "results": [
+    {
+      "id": "pooled-mean",
+      "question": "Can I average two averages?",
+      "assumptions": "Both groups contain observations. Every observation counts equally.",
+      "conclusion": "Weight each mean by its group size. The simple average agrees exactly when the sizes or the means are equal.",
+      "source": { "locator": "Theorem 1", "page": 1 }
+    }
+  ]
+}
+```
 
-That last distinction matters. Suppose one buoy averages 10 °C over
-10 readings and the other averages 20 °C over 30 readings. The average
-across **buoys** is 15 °C. The average across **readings** is 17.5 °C.
+That is a complete index. You can share it with a PDF, keep your
+existing filenames and add more entries later. No account, Git repository
+or software installation is needed to write or read the file.
 
-The `source` field preserves the exact LaTeX statement and its location.
-A reader can check both the rule and its limits in the original paper.
+With the [CLI](docs/cli.md) installed, run `theorems list` to browse,
+`theorems render` to print the guide and `theorems check --index-only`
+to validate the index. The checker cannot verify a PDF page reference.
 
-[Read the generated guide](examples/averages/) · [Inspect the proof](examples/averages/paper/averages.tex) · [Both introductory examples](examples/)
+## What can I do with it?
 
-## Try the command line
+- **Reading one paper?** Browse the [guide](examples/averages/). Check
+  the assumptions and follow the reference to the original argument.
+- **Searching several papers?** Ask the [command line tool](docs/cli.md)
+  for matching entries. A search tool or AI assistant can use the same
+  data and keep each answer tied to its source.
+- **Revising a manuscript?** Include the exact labelled LaTeX statement.
+  The checker flags a changed quotation. Review the summary and proof
+  yourself. A page reference alone cannot be checked this way.
 
-Use Node.js 24 and pnpm from a checkout of this repository.
-Build once, then try these commands on the example.
+The [specification](SPECIFICATION.md) explains how to add a paper link,
+a proof idea, limits on reuse or an exact source revision.
+
+## Try it locally
+
+From a checkout with Node.js 24 and pnpm, run
 
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts
@@ -49,24 +64,11 @@ node dist/cli.js show pooled-mean --index examples/averages/theorems.json
 node dist/cli.js check --index examples/averages/theorems.json --root .
 ```
 
-The first example command lists both questions with their source lines.
-The next shows one answer and the original statement. The last checks
-the quoted text against the local TeX. A reader still needs to check
-the summary and the proof.
+These two [worked examples](examples/) include LaTeX. The first example
+command lists both questions with their source lines. The next shows
+one answer and its original statement. The last checks the quoted text.
 
-## Add an index to a paper
-
-Start with [one complete entry](examples/averages/theorems.json).
-Choose a theorem and write the question a reader might ask. Record
-its assumptions, conclusion, proof idea and limits. Use `theorems extract`
-to copy the original statement and record the Git revision of the paper.
-Save the index as `theorems.json` in the paper repository.
-
-The [command line guide](docs/cli.md) covers local installation, search,
-JSON output and generating `THEOREMS.md`. The [GitHub Action](docs/action.md)
-runs the same checks on a pull request.
-
-[Specification](SPECIFICATION.md) · [JSON Schema](schema/theorems.schema.json) · [Contributing](CONTRIBUTING.md)
+See [installation and usage](docs/cli.md) or [the GitHub Action](docs/action.md).
 
 ## Related formats
 
@@ -74,7 +76,6 @@ runs the same checks on a pull request.
 to cite the paper. [Literature Links](https://github.com/mathlib-initiative/literature-links)
 can connect a passage to a Lean declaration.
 [formalization.yaml](https://github.com/mathlib-initiative/formalization.yaml)
-describes the origin and scope of a formalization. You can index a theorem
-even if its only proof is on paper.
+describes the origin and scope of a formalization.
 
-[Changes](CHANGELOG.md) · [License](LICENSE)
+[JSON Schema](schema/theorems.schema.json) · [Contributing](CONTRIBUTING.md) · [Changes](CHANGELOG.md) · [License](LICENSE)

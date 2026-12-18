@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
 import { dirname, join } from "node:path";
-import { checkIndex, extract, IndexError, locate, readIndex, renderGuide, schema, search, version } from "./index.js";
+import {
+  checkIndex, extract, formatReference, IndexError, locate, readIndex, renderGuide,
+  schema, search, version, type DocumentLocation,
+} from "./index.js";
 
 const help = `Usage: theorems <command> [options]
 
@@ -9,7 +12,7 @@ Read a paper
   list [FILE ...]             List questions from one or more theorem indexes.
     --query TEXT              Match all search terms, ignoring case.
     --locate                  Verify matched excerpts and print local line numbers.
-  show ID                     Show one result, its limits and the original theorem.
+  show ID                     Show a result and its source reference.
 
 Prepare an index
   extract FILE LABEL          Copy one labelled theorem from a relative TeX path to stdout.
@@ -18,7 +21,7 @@ Prepare an index
 
 Verify an index
   check                       Check the index against local TeX sources.
-    --index-only              Skip the source comparison.
+    --index-only              Check the structure without a TeX comparison.
     --guide FILE              Also compare a guide relative to the source root.
     --complete                Require every literal theorem in paper/*.tex.
 
@@ -71,6 +74,13 @@ interface ListOptions {
   json?: boolean;
 }
 
+function describe(doc: DocumentLocation | undefined): string | undefined {
+  if (!doc) return undefined;
+  if ("file" in doc) return doc.file;
+  if ("url" in doc) return doc.url;
+  return `${doc.repository} at ${doc.revision}`;
+}
+
 function list(params: string[], values: ListOptions) {
   if (params.length && values.index) usage("Use either positional index paths or --index.");
   if (values.root && !values.locate) usage("Use --root with list --locate.");
@@ -82,19 +92,26 @@ function list(params: string[], values: ListOptions) {
     const root = values.root ?? dirname(file);
     const ranges = values.locate ? locate(items, root) : undefined;
     return items.map(({ id, title, question, source }, i) => ({
-      ...(params.length ? { index: file, document: index.document } : {}),
+      ...(params.length ? { index: file, paper: index.title, document: index.document } : {}),
       id, title, question,
-      source: { file: source.file, label: source.label, ...ranges?.[i] },
+      source: "tex" in source
+        ? { file: source.file, label: source.label, ...ranges?.[i] }
+        : source,
     }));
   });
   if (values.json) return print(results);
   if (!results.length) return console.log("No matching results.");
   for (const item of results) {
+    const origin = item.index ? `${item.index}  ` : "";
+    const summary = `${origin}${item.id}  ${item.question}`;
+    if ("locator" in item.source) {
+      console.log(`${summary}  [${formatReference(item.source)}]`);
+      continue;
+    }
     const { file, label, line, endLine } = item.source;
     const root = values.root ?? dirname(item.index ?? values.index ?? "theorems.json");
     const location = line ? `${join(root, file)}:${line}-${endLine}` : file;
-    const origin = item.index ? `${item.index}  ` : "";
-    console.log(`${origin}${item.id}  ${item.question}  [${location}#${label}]`);
+    console.log(`${summary}  [${location}#${label}]`);
   }
 }
 
@@ -133,17 +150,23 @@ function run(args: string[]) {
       const file = values.index ?? "theorems.json";
       throw new IndexError("not_found", `No result with ID ${params[0]} in ${file}. Check the index path or run theorems list.`);
     }
-    if (values.json) return print({ document: index.document, verification: index.verification, result: item });
+    if (values.json) return print({
+      ...(index.version !== "0.1.0" ? { paper: index.title } : {}),
+      document: index.document, verification: index.verification, result: item,
+    });
+    const src = item.source;
+    const reference = "tex" in src ? `${src.file}#${src.label}` : formatReference(src);
+    const location = [index.title, describe(index.document), reference].filter(Boolean).join("\n");
     console.log([
-      item.title, item.question,
+      item.title !== item.question && item.title, item.question,
       "Assumptions: " + item.assumptions,
       "Result: " + item.conclusion,
-      "Scope: " + item.scope,
-      "Proof idea: " + item.idea,
-      "Verification: " + index.verification,
-      `Source: ${index.document.repository} at ${index.document.revision}\n${item.source.file}#${item.source.label}`,
-      item.source.tex,
-    ].join("\n\n"));
+      item.scope && "Scope: " + item.scope,
+      item.idea && "Proof idea: " + item.idea,
+      index.verification && "Verification: " + index.verification,
+      "Source: " + location,
+      "tex" in src && src.tex,
+    ].filter(Boolean).join("\n\n"));
     return;
   }
 }

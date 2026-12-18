@@ -35,13 +35,476 @@ var require_validator = __commonJS({
     "use strict";
     module.exports = validate20;
     module.exports.default = validate20;
+    var schema31 = { "$schema": "https://json-schema.org/draft/2020-12/schema", "title": "Theorem index", "type": "object", "additionalProperties": false, "required": ["version", "title", "results"], "properties": { "$schema": { "type": "string", "pattern": "\\S" }, "version": { "enum": ["0.1.0", "0.2.0"] }, "title": { "$ref": "#/$defs/text" }, "document": { "oneOf": [{ "$ref": "#/$defs/pin" }, { "type": "object", "additionalProperties": false, "required": ["url"], "properties": { "url": { "type": "string", "pattern": "^https://[^/\\s?#<>\\\\]+(?:[/?#][^\\s<>\\\\]*)?$" } } }, { "type": "object", "additionalProperties": false, "required": ["file"], "properties": { "file": { "type": "string", "pattern": "^(?:(?!\\.{1,2}/)[^/\\\\:<>\\x22|\\x00-\\x1f]+/)*[^/\\\\:<>\\x22|\\x00-\\x1f]+\\.pdf$" } } }] }, "verification": { "$ref": "#/$defs/text" }, "results": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/result" } } }, "if": { "properties": { "version": { "const": "0.1.0" } } }, "then": { "required": ["document", "verification"], "properties": { "document": { "$ref": "#/$defs/pin" }, "results": { "type": "array", "items": { "type": "object", "required": ["title", "idea", "scope"], "properties": { "source": { "type": "object", "required": ["file"], "properties": { "file": { "type": "string", "pattern": "^[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*\\.tex$" } } } } } } } }, "$defs": { "text": { "type": "string", "pattern": "\\S" }, "pin": { "type": "object", "additionalProperties": false, "required": ["repository", "revision"], "properties": { "repository": { "type": "string", "pattern": "^https://[^\\s]+$" }, "revision": { "type": "string", "pattern": "^[0-9a-f]{40}$" } } }, "reference": { "type": "object", "additionalProperties": false, "required": ["locator"], "properties": { "locator": { "type": "string", "pattern": "\\S" }, "page": { "type": "integer", "minimum": 1 } } }, "tex": { "type": "object", "additionalProperties": false, "required": ["file", "label", "tex"], "properties": { "file": { "type": "string", "pattern": "^(?:(?!\\.{1,2}/)[^/\\\\:<>\\x22|\\x00-\\x1f]+/)*[^/\\\\:<>\\x22|\\x00-\\x1f]+\\.tex$" }, "label": { "type": "string", "pattern": "^[A-Za-z0-9:_.-]+$" }, "tex": { "type": "string", "pattern": "\\S" } } }, "result": { "type": "object", "additionalProperties": false, "required": ["id", "question", "assumptions", "conclusion", "source"], "properties": { "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }, "title": { "$ref": "#/$defs/text" }, "question": { "$ref": "#/$defs/text" }, "assumptions": { "$ref": "#/$defs/text" }, "conclusion": { "$ref": "#/$defs/text" }, "idea": { "$ref": "#/$defs/text" }, "scope": { "$ref": "#/$defs/text" }, "source": { "oneOf": [{ "$ref": "#/$defs/reference" }, { "$ref": "#/$defs/tex" }] } } } } };
     var func0 = Object.prototype.hasOwnProperty;
-    var pattern4 = new RegExp("\\S", "u");
-    var pattern6 = new RegExp("^[a-z][a-z0-9-]*$", "u");
-    var pattern13 = new RegExp("^[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*\\.tex$", "u");
-    var pattern14 = new RegExp("^[A-Za-z0-9:_.-]+$", "u");
-    var pattern17 = new RegExp("^https://[^\\s]+$", "u");
-    var pattern18 = new RegExp("^[0-9a-f]{40}$", "u");
+    var pattern4 = new RegExp("^https://[^\\s]+$", "u");
+    var pattern5 = new RegExp("^[0-9a-f]{40}$", "u");
+    var pattern6 = new RegExp("^[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*\\.tex$", "u");
+    var pattern7 = new RegExp("\\S", "u");
+    var pattern11 = new RegExp("^https://[^/\\s?#<>\\\\]+(?:[/?#][^\\s<>\\\\]*)?$", "u");
+    var pattern12 = new RegExp("^(?:(?!\\.{1,2}/)[^/\\\\:<>\\x22|\\x00-\\x1f]+/)*[^/\\\\:<>\\x22|\\x00-\\x1f]+\\.pdf$", "u");
+    var pattern14 = new RegExp("^[a-z][a-z0-9-]*$", "u");
+    var pattern22 = new RegExp("^(?:(?!\\.{1,2}/)[^/\\\\:<>\\x22|\\x00-\\x1f]+/)*[^/\\\\:<>\\x22|\\x00-\\x1f]+\\.tex$", "u");
+    var pattern23 = new RegExp("^[A-Za-z0-9:_.-]+$", "u");
+    function validate21(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
+      let vErrors = null;
+      let errors = 0;
+      const evaluated0 = validate21.evaluated;
+      if (evaluated0.dynamicProps) {
+        evaluated0.props = void 0;
+      }
+      if (evaluated0.dynamicItems) {
+        evaluated0.items = void 0;
+      }
+      if (errors === 0) {
+        if (data && typeof data == "object" && !Array.isArray(data)) {
+          let missing0;
+          if ((data.id === void 0 || !func0.call(data, "id")) && (missing0 = "id") || (data.question === void 0 || !func0.call(data, "question")) && (missing0 = "question") || (data.assumptions === void 0 || !func0.call(data, "assumptions")) && (missing0 = "assumptions") || (data.conclusion === void 0 || !func0.call(data, "conclusion")) && (missing0 = "conclusion") || (data.source === void 0 || !func0.call(data, "source")) && (missing0 = "source")) {
+            validate21.errors = [{ instancePath, schemaPath: "#/required", keyword: "required", params: { missingProperty: missing0 }, message: "must have required property '" + missing0 + "'" }];
+            return false;
+          } else {
+            const _errs1 = errors;
+            for (const key0 of Object.keys(data)) {
+              if (!(key0 === "id" || key0 === "title" || key0 === "question" || key0 === "assumptions" || key0 === "conclusion" || key0 === "idea" || key0 === "scope" || key0 === "source")) {
+                validate21.errors = [{ instancePath, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" }];
+                return false;
+                break;
+              }
+            }
+            if (_errs1 === errors) {
+              if (data.id !== void 0 && func0.call(data, "id")) {
+                let data0 = data.id;
+                const _errs2 = errors;
+                if (errors === _errs2) {
+                  if (typeof data0 === "string") {
+                    if (!pattern14.test(data0)) {
+                      validate21.errors = [{ instancePath: instancePath + "/id", schemaPath: "#/properties/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]*$" }, message: 'must match pattern "^[a-z][a-z0-9-]*$"' }];
+                      return false;
+                    }
+                  } else {
+                    validate21.errors = [{ instancePath: instancePath + "/id", schemaPath: "#/properties/id/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
+                    return false;
+                  }
+                }
+                var valid0 = _errs2 === errors;
+              } else {
+                var valid0 = true;
+              }
+              if (valid0) {
+                if (data.title !== void 0 && func0.call(data, "title")) {
+                  let data1 = data.title;
+                  const _errs4 = errors;
+                  const _errs5 = errors;
+                  if (errors === _errs5) {
+                    if (typeof data1 === "string") {
+                      if (!pattern7.test(data1)) {
+                        validate21.errors = [{ instancePath: instancePath + "/title", schemaPath: "#/$defs/text/pattern", keyword: "pattern", params: { pattern: "\\S" }, message: 'must match pattern "\\S"' }];
+                        return false;
+                      }
+                    } else {
+                      validate21.errors = [{ instancePath: instancePath + "/title", schemaPath: "#/$defs/text/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
+                      return false;
+                    }
+                  }
+                  var valid0 = _errs4 === errors;
+                } else {
+                  var valid0 = true;
+                }
+                if (valid0) {
+                  if (data.question !== void 0 && func0.call(data, "question")) {
+                    let data2 = data.question;
+                    const _errs7 = errors;
+                    const _errs8 = errors;
+                    if (errors === _errs8) {
+                      if (typeof data2 === "string") {
+                        if (!pattern7.test(data2)) {
+                          validate21.errors = [{ instancePath: instancePath + "/question", schemaPath: "#/$defs/text/pattern", keyword: "pattern", params: { pattern: "\\S" }, message: 'must match pattern "\\S"' }];
+                          return false;
+                        }
+                      } else {
+                        validate21.errors = [{ instancePath: instancePath + "/question", schemaPath: "#/$defs/text/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
+                        return false;
+                      }
+                    }
+                    var valid0 = _errs7 === errors;
+                  } else {
+                    var valid0 = true;
+                  }
+                  if (valid0) {
+                    if (data.assumptions !== void 0 && func0.call(data, "assumptions")) {
+                      let data3 = data.assumptions;
+                      const _errs10 = errors;
+                      const _errs11 = errors;
+                      if (errors === _errs11) {
+                        if (typeof data3 === "string") {
+                          if (!pattern7.test(data3)) {
+                            validate21.errors = [{ instancePath: instancePath + "/assumptions", schemaPath: "#/$defs/text/pattern", keyword: "pattern", params: { pattern: "\\S" }, message: 'must match pattern "\\S"' }];
+                            return false;
+                          }
+                        } else {
+                          validate21.errors = [{ instancePath: instancePath + "/assumptions", schemaPath: "#/$defs/text/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
+                          return false;
+                        }
+                      }
+                      var valid0 = _errs10 === errors;
+                    } else {
+                      var valid0 = true;
+                    }
+                    if (valid0) {
+                      if (data.conclusion !== void 0 && func0.call(data, "conclusion")) {
+                        let data4 = data.conclusion;
+                        const _errs13 = errors;
+                        const _errs14 = errors;
+                        if (errors === _errs14) {
+                          if (typeof data4 === "string") {
+                            if (!pattern7.test(data4)) {
+                              validate21.errors = [{ instancePath: instancePath + "/conclusion", schemaPath: "#/$defs/text/pattern", keyword: "pattern", params: { pattern: "\\S" }, message: 'must match pattern "\\S"' }];
+                              return false;
+                            }
+                          } else {
+                            validate21.errors = [{ instancePath: instancePath + "/conclusion", schemaPath: "#/$defs/text/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
+                            return false;
+                          }
+                        }
+                        var valid0 = _errs13 === errors;
+                      } else {
+                        var valid0 = true;
+                      }
+                      if (valid0) {
+                        if (data.idea !== void 0 && func0.call(data, "idea")) {
+                          let data5 = data.idea;
+                          const _errs16 = errors;
+                          const _errs17 = errors;
+                          if (errors === _errs17) {
+                            if (typeof data5 === "string") {
+                              if (!pattern7.test(data5)) {
+                                validate21.errors = [{ instancePath: instancePath + "/idea", schemaPath: "#/$defs/text/pattern", keyword: "pattern", params: { pattern: "\\S" }, message: 'must match pattern "\\S"' }];
+                                return false;
+                              }
+                            } else {
+                              validate21.errors = [{ instancePath: instancePath + "/idea", schemaPath: "#/$defs/text/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
+                              return false;
+                            }
+                          }
+                          var valid0 = _errs16 === errors;
+                        } else {
+                          var valid0 = true;
+                        }
+                        if (valid0) {
+                          if (data.scope !== void 0 && func0.call(data, "scope")) {
+                            let data6 = data.scope;
+                            const _errs19 = errors;
+                            const _errs20 = errors;
+                            if (errors === _errs20) {
+                              if (typeof data6 === "string") {
+                                if (!pattern7.test(data6)) {
+                                  validate21.errors = [{ instancePath: instancePath + "/scope", schemaPath: "#/$defs/text/pattern", keyword: "pattern", params: { pattern: "\\S" }, message: 'must match pattern "\\S"' }];
+                                  return false;
+                                }
+                              } else {
+                                validate21.errors = [{ instancePath: instancePath + "/scope", schemaPath: "#/$defs/text/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
+                                return false;
+                              }
+                            }
+                            var valid0 = _errs19 === errors;
+                          } else {
+                            var valid0 = true;
+                          }
+                          if (valid0) {
+                            if (data.source !== void 0 && func0.call(data, "source")) {
+                              let data7 = data.source;
+                              const _errs22 = errors;
+                              const _errs23 = errors;
+                              let valid7 = false;
+                              let passing0 = null;
+                              const _errs24 = errors;
+                              const _errs25 = errors;
+                              if (errors === _errs25) {
+                                if (data7 && typeof data7 == "object" && !Array.isArray(data7)) {
+                                  let missing1;
+                                  if ((data7.locator === void 0 || !func0.call(data7, "locator")) && (missing1 = "locator")) {
+                                    const err0 = { instancePath: instancePath + "/source", schemaPath: "#/$defs/reference/required", keyword: "required", params: { missingProperty: missing1 }, message: "must have required property '" + missing1 + "'" };
+                                    if (vErrors === null) {
+                                      vErrors = [err0];
+                                    } else {
+                                      vErrors.push(err0);
+                                    }
+                                    errors++;
+                                  } else {
+                                    const _errs27 = errors;
+                                    for (const key1 of Object.keys(data7)) {
+                                      if (!(key1 === "locator" || key1 === "page")) {
+                                        const err1 = { instancePath: instancePath + "/source", schemaPath: "#/$defs/reference/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key1 }, message: "must NOT have additional properties" };
+                                        if (vErrors === null) {
+                                          vErrors = [err1];
+                                        } else {
+                                          vErrors.push(err1);
+                                        }
+                                        errors++;
+                                        break;
+                                      }
+                                    }
+                                    if (_errs27 === errors) {
+                                      if (data7.locator !== void 0 && func0.call(data7, "locator")) {
+                                        let data8 = data7.locator;
+                                        const _errs28 = errors;
+                                        if (errors === _errs28) {
+                                          if (typeof data8 === "string") {
+                                            if (!pattern7.test(data8)) {
+                                              const err2 = { instancePath: instancePath + "/source/locator", schemaPath: "#/$defs/reference/properties/locator/pattern", keyword: "pattern", params: { pattern: "\\S" }, message: 'must match pattern "\\S"' };
+                                              if (vErrors === null) {
+                                                vErrors = [err2];
+                                              } else {
+                                                vErrors.push(err2);
+                                              }
+                                              errors++;
+                                            }
+                                          } else {
+                                            const err3 = { instancePath: instancePath + "/source/locator", schemaPath: "#/$defs/reference/properties/locator/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                                            if (vErrors === null) {
+                                              vErrors = [err3];
+                                            } else {
+                                              vErrors.push(err3);
+                                            }
+                                            errors++;
+                                          }
+                                        }
+                                        var valid9 = _errs28 === errors;
+                                      } else {
+                                        var valid9 = true;
+                                      }
+                                      if (valid9) {
+                                        if (data7.page !== void 0 && func0.call(data7, "page")) {
+                                          let data9 = data7.page;
+                                          const _errs30 = errors;
+                                          if (!(typeof data9 == "number" && (!(data9 % 1) && !isNaN(data9)) && isFinite(data9))) {
+                                            const err4 = { instancePath: instancePath + "/source/page", schemaPath: "#/$defs/reference/properties/page/type", keyword: "type", params: { type: "integer" }, message: "must be integer" };
+                                            if (vErrors === null) {
+                                              vErrors = [err4];
+                                            } else {
+                                              vErrors.push(err4);
+                                            }
+                                            errors++;
+                                          }
+                                          if (errors === _errs30) {
+                                            if (typeof data9 == "number" && isFinite(data9)) {
+                                              if (data9 < 1 || isNaN(data9)) {
+                                                const err5 = { instancePath: instancePath + "/source/page", schemaPath: "#/$defs/reference/properties/page/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" };
+                                                if (vErrors === null) {
+                                                  vErrors = [err5];
+                                                } else {
+                                                  vErrors.push(err5);
+                                                }
+                                                errors++;
+                                              }
+                                            }
+                                          }
+                                          var valid9 = _errs30 === errors;
+                                        } else {
+                                          var valid9 = true;
+                                        }
+                                      }
+                                    }
+                                  }
+                                } else {
+                                  const err6 = { instancePath: instancePath + "/source", schemaPath: "#/$defs/reference/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+                                  if (vErrors === null) {
+                                    vErrors = [err6];
+                                  } else {
+                                    vErrors.push(err6);
+                                  }
+                                  errors++;
+                                }
+                              }
+                              var _valid0 = _errs24 === errors;
+                              if (_valid0) {
+                                valid7 = true;
+                                passing0 = 0;
+                                var props0 = true;
+                              }
+                              const _errs32 = errors;
+                              const _errs33 = errors;
+                              if (errors === _errs33) {
+                                if (data7 && typeof data7 == "object" && !Array.isArray(data7)) {
+                                  let missing2;
+                                  if ((data7.file === void 0 || !func0.call(data7, "file")) && (missing2 = "file") || (data7.label === void 0 || !func0.call(data7, "label")) && (missing2 = "label") || (data7.tex === void 0 || !func0.call(data7, "tex")) && (missing2 = "tex")) {
+                                    const err7 = { instancePath: instancePath + "/source", schemaPath: "#/$defs/tex/required", keyword: "required", params: { missingProperty: missing2 }, message: "must have required property '" + missing2 + "'" };
+                                    if (vErrors === null) {
+                                      vErrors = [err7];
+                                    } else {
+                                      vErrors.push(err7);
+                                    }
+                                    errors++;
+                                  } else {
+                                    const _errs35 = errors;
+                                    for (const key2 of Object.keys(data7)) {
+                                      if (!(key2 === "file" || key2 === "label" || key2 === "tex")) {
+                                        const err8 = { instancePath: instancePath + "/source", schemaPath: "#/$defs/tex/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key2 }, message: "must NOT have additional properties" };
+                                        if (vErrors === null) {
+                                          vErrors = [err8];
+                                        } else {
+                                          vErrors.push(err8);
+                                        }
+                                        errors++;
+                                        break;
+                                      }
+                                    }
+                                    if (_errs35 === errors) {
+                                      if (data7.file !== void 0 && func0.call(data7, "file")) {
+                                        let data10 = data7.file;
+                                        const _errs36 = errors;
+                                        if (errors === _errs36) {
+                                          if (typeof data10 === "string") {
+                                            if (!pattern22.test(data10)) {
+                                              const err9 = { instancePath: instancePath + "/source/file", schemaPath: "#/$defs/tex/properties/file/pattern", keyword: "pattern", params: { pattern: "^(?:(?!\\.{1,2}/)[^/\\\\:<>\\x22|\\x00-\\x1f]+/)*[^/\\\\:<>\\x22|\\x00-\\x1f]+\\.tex$" }, message: 'must match pattern "^(?:(?!\\.{1,2}/)[^/\\\\:<>\\x22|\\x00-\\x1f]+/)*[^/\\\\:<>\\x22|\\x00-\\x1f]+\\.tex$"' };
+                                              if (vErrors === null) {
+                                                vErrors = [err9];
+                                              } else {
+                                                vErrors.push(err9);
+                                              }
+                                              errors++;
+                                            }
+                                          } else {
+                                            const err10 = { instancePath: instancePath + "/source/file", schemaPath: "#/$defs/tex/properties/file/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                                            if (vErrors === null) {
+                                              vErrors = [err10];
+                                            } else {
+                                              vErrors.push(err10);
+                                            }
+                                            errors++;
+                                          }
+                                        }
+                                        var valid11 = _errs36 === errors;
+                                      } else {
+                                        var valid11 = true;
+                                      }
+                                      if (valid11) {
+                                        if (data7.label !== void 0 && func0.call(data7, "label")) {
+                                          let data11 = data7.label;
+                                          const _errs38 = errors;
+                                          if (errors === _errs38) {
+                                            if (typeof data11 === "string") {
+                                              if (!pattern23.test(data11)) {
+                                                const err11 = { instancePath: instancePath + "/source/label", schemaPath: "#/$defs/tex/properties/label/pattern", keyword: "pattern", params: { pattern: "^[A-Za-z0-9:_.-]+$" }, message: 'must match pattern "^[A-Za-z0-9:_.-]+$"' };
+                                                if (vErrors === null) {
+                                                  vErrors = [err11];
+                                                } else {
+                                                  vErrors.push(err11);
+                                                }
+                                                errors++;
+                                              }
+                                            } else {
+                                              const err12 = { instancePath: instancePath + "/source/label", schemaPath: "#/$defs/tex/properties/label/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                                              if (vErrors === null) {
+                                                vErrors = [err12];
+                                              } else {
+                                                vErrors.push(err12);
+                                              }
+                                              errors++;
+                                            }
+                                          }
+                                          var valid11 = _errs38 === errors;
+                                        } else {
+                                          var valid11 = true;
+                                        }
+                                        if (valid11) {
+                                          if (data7.tex !== void 0 && func0.call(data7, "tex")) {
+                                            let data12 = data7.tex;
+                                            const _errs40 = errors;
+                                            if (errors === _errs40) {
+                                              if (typeof data12 === "string") {
+                                                if (!pattern7.test(data12)) {
+                                                  const err13 = { instancePath: instancePath + "/source/tex", schemaPath: "#/$defs/tex/properties/tex/pattern", keyword: "pattern", params: { pattern: "\\S" }, message: 'must match pattern "\\S"' };
+                                                  if (vErrors === null) {
+                                                    vErrors = [err13];
+                                                  } else {
+                                                    vErrors.push(err13);
+                                                  }
+                                                  errors++;
+                                                }
+                                              } else {
+                                                const err14 = { instancePath: instancePath + "/source/tex", schemaPath: "#/$defs/tex/properties/tex/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                                                if (vErrors === null) {
+                                                  vErrors = [err14];
+                                                } else {
+                                                  vErrors.push(err14);
+                                                }
+                                                errors++;
+                                              }
+                                            }
+                                            var valid11 = _errs40 === errors;
+                                          } else {
+                                            var valid11 = true;
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                } else {
+                                  const err15 = { instancePath: instancePath + "/source", schemaPath: "#/$defs/tex/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+                                  if (vErrors === null) {
+                                    vErrors = [err15];
+                                  } else {
+                                    vErrors.push(err15);
+                                  }
+                                  errors++;
+                                }
+                              }
+                              var _valid0 = _errs32 === errors;
+                              if (_valid0 && valid7) {
+                                valid7 = false;
+                                passing0 = [passing0, 1];
+                              } else {
+                                if (_valid0) {
+                                  valid7 = true;
+                                  passing0 = 1;
+                                  if (props0 !== true) {
+                                    props0 = true;
+                                  }
+                                }
+                              }
+                              if (!valid7) {
+                                const err16 = { instancePath: instancePath + "/source", schemaPath: "#/properties/source/oneOf", keyword: "oneOf", params: { passingSchemas: passing0 }, message: "must match exactly one schema in oneOf" };
+                                if (vErrors === null) {
+                                  vErrors = [err16];
+                                } else {
+                                  vErrors.push(err16);
+                                }
+                                errors++;
+                                validate21.errors = vErrors;
+                                return false;
+                              } else {
+                                errors = _errs23;
+                                if (vErrors !== null) {
+                                  if (_errs23) {
+                                    vErrors.length = _errs23;
+                                  } else {
+                                    vErrors = null;
+                                  }
+                                }
+                              }
+                              var valid0 = _errs22 === errors;
+                            } else {
+                              var valid0 = true;
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        } else {
+          validate21.errors = [{ instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" }];
+          return false;
+        }
+      }
+      validate21.errors = vErrors;
+      return errors === 0;
+    }
+    validate21.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
     function validate20(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
       let vErrors = null;
       let errors = 0;
@@ -52,438 +515,608 @@ var require_validator = __commonJS({
       if (evaluated0.dynamicItems) {
         evaluated0.items = void 0;
       }
-      if (errors === 0) {
+      const _errs1 = errors;
+      let valid0 = true;
+      const _errs2 = errors;
+      if (data && typeof data == "object" && !Array.isArray(data)) {
+        if (data.version !== void 0 && func0.call(data, "version")) {
+          if ("0.1.0" !== data.version) {
+            const err0 = {};
+            if (vErrors === null) {
+              vErrors = [err0];
+            } else {
+              vErrors.push(err0);
+            }
+            errors++;
+          }
+        }
+      }
+      var _valid0 = _errs2 === errors;
+      errors = _errs1;
+      if (vErrors !== null) {
+        if (_errs1) {
+          vErrors.length = _errs1;
+        } else {
+          vErrors = null;
+        }
+      }
+      if (_valid0) {
+        const _errs4 = errors;
         if (data && typeof data == "object" && !Array.isArray(data)) {
           let missing0;
-          if ((data.version === void 0 || !func0.call(data, "version")) && (missing0 = "version") || (data.title === void 0 || !func0.call(data, "title")) && (missing0 = "title") || (data.verification === void 0 || !func0.call(data, "verification")) && (missing0 = "verification") || (data.results === void 0 || !func0.call(data, "results")) && (missing0 = "results") || (data.document === void 0 || !func0.call(data, "document")) && (missing0 = "document")) {
-            validate20.errors = [{ instancePath, schemaPath: "#/required", keyword: "required", params: { missingProperty: missing0 }, message: "must have required property '" + missing0 + "'" }];
+          if ((data.document === void 0 || !func0.call(data, "document")) && (missing0 = "document") || (data.verification === void 0 || !func0.call(data, "verification")) && (missing0 = "verification")) {
+            validate20.errors = [{ instancePath, schemaPath: "#/then/required", keyword: "required", params: { missingProperty: missing0 }, message: "must have required property '" + missing0 + "'" }];
             return false;
           } else {
-            const _errs1 = errors;
-            for (const key0 of Object.keys(data)) {
-              if (!(key0 === "version" || key0 === "title" || key0 === "verification" || key0 === "results" || key0 === "$schema" || key0 === "document")) {
-                validate20.errors = [{ instancePath, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" }];
-                return false;
-                break;
-              }
-            }
-            if (_errs1 === errors) {
-              if (data.version !== void 0 && func0.call(data, "version")) {
-                const _errs2 = errors;
-                if ("0.1.0" !== data.version) {
-                  validate20.errors = [{ instancePath: instancePath + "/version", schemaPath: "#/properties/version/const", keyword: "const", params: { allowedValue: "0.1.0" }, message: "must be equal to constant" }];
+            if (data.document !== void 0 && func0.call(data, "document")) {
+              let data1 = data.document;
+              const _errs5 = errors;
+              const _errs6 = errors;
+              if (errors === _errs6) {
+                if (data1 && typeof data1 == "object" && !Array.isArray(data1)) {
+                  let missing1;
+                  if ((data1.repository === void 0 || !func0.call(data1, "repository")) && (missing1 = "repository") || (data1.revision === void 0 || !func0.call(data1, "revision")) && (missing1 = "revision")) {
+                    validate20.errors = [{ instancePath: instancePath + "/document", schemaPath: "#/$defs/pin/required", keyword: "required", params: { missingProperty: missing1 }, message: "must have required property '" + missing1 + "'" }];
+                    return false;
+                  } else {
+                    const _errs8 = errors;
+                    for (const key0 of Object.keys(data1)) {
+                      if (!(key0 === "repository" || key0 === "revision")) {
+                        validate20.errors = [{ instancePath: instancePath + "/document", schemaPath: "#/$defs/pin/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" }];
+                        return false;
+                        break;
+                      }
+                    }
+                    if (_errs8 === errors) {
+                      if (data1.repository !== void 0 && func0.call(data1, "repository")) {
+                        let data2 = data1.repository;
+                        const _errs9 = errors;
+                        if (errors === _errs9) {
+                          if (typeof data2 === "string") {
+                            if (!pattern4.test(data2)) {
+                              validate20.errors = [{ instancePath: instancePath + "/document/repository", schemaPath: "#/$defs/pin/properties/repository/pattern", keyword: "pattern", params: { pattern: "^https://[^\\s]+$" }, message: 'must match pattern "^https://[^\\s]+$"' }];
+                              return false;
+                            }
+                          } else {
+                            validate20.errors = [{ instancePath: instancePath + "/document/repository", schemaPath: "#/$defs/pin/properties/repository/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
+                            return false;
+                          }
+                        }
+                        var valid4 = _errs9 === errors;
+                      } else {
+                        var valid4 = true;
+                      }
+                      if (valid4) {
+                        if (data1.revision !== void 0 && func0.call(data1, "revision")) {
+                          let data3 = data1.revision;
+                          const _errs11 = errors;
+                          if (errors === _errs11) {
+                            if (typeof data3 === "string") {
+                              if (!pattern5.test(data3)) {
+                                validate20.errors = [{ instancePath: instancePath + "/document/revision", schemaPath: "#/$defs/pin/properties/revision/pattern", keyword: "pattern", params: { pattern: "^[0-9a-f]{40}$" }, message: 'must match pattern "^[0-9a-f]{40}$"' }];
+                                return false;
+                              }
+                            } else {
+                              validate20.errors = [{ instancePath: instancePath + "/document/revision", schemaPath: "#/$defs/pin/properties/revision/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
+                              return false;
+                            }
+                          }
+                          var valid4 = _errs11 === errors;
+                        } else {
+                          var valid4 = true;
+                        }
+                      }
+                    }
+                  }
+                } else {
+                  validate20.errors = [{ instancePath: instancePath + "/document", schemaPath: "#/$defs/pin/type", keyword: "type", params: { type: "object" }, message: "must be object" }];
                   return false;
                 }
-                var valid0 = _errs2 === errors;
-              } else {
-                var valid0 = true;
               }
-              if (valid0) {
-                if (data.title !== void 0 && func0.call(data, "title")) {
-                  let data1 = data.title;
-                  const _errs3 = errors;
-                  if (errors === _errs3) {
-                    if (typeof data1 === "string") {
-                      if (!pattern4.test(data1)) {
-                        validate20.errors = [{ instancePath: instancePath + "/title", schemaPath: "#/properties/title/pattern", keyword: "pattern", params: { pattern: "\\S" }, message: 'must match pattern "\\S"' }];
-                        return false;
-                      }
-                    } else {
-                      validate20.errors = [{ instancePath: instancePath + "/title", schemaPath: "#/properties/title/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
-                      return false;
-                    }
-                  }
-                  var valid0 = _errs3 === errors;
-                } else {
-                  var valid0 = true;
-                }
-                if (valid0) {
-                  if (data.verification !== void 0 && func0.call(data, "verification")) {
-                    let data2 = data.verification;
-                    const _errs5 = errors;
-                    if (errors === _errs5) {
-                      if (typeof data2 === "string") {
-                        if (!pattern4.test(data2)) {
-                          validate20.errors = [{ instancePath: instancePath + "/verification", schemaPath: "#/properties/verification/pattern", keyword: "pattern", params: { pattern: "\\S" }, message: 'must match pattern "\\S"' }];
-                          return false;
-                        }
-                      } else {
-                        validate20.errors = [{ instancePath: instancePath + "/verification", schemaPath: "#/properties/verification/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
-                        return false;
-                      }
-                    }
-                    var valid0 = _errs5 === errors;
-                  } else {
-                    var valid0 = true;
-                  }
-                  if (valid0) {
-                    if (data.results !== void 0 && func0.call(data, "results")) {
-                      let data3 = data.results;
-                      const _errs7 = errors;
-                      if (errors === _errs7) {
-                        if (Array.isArray(data3)) {
-                          if (data3.length < 1) {
-                            validate20.errors = [{ instancePath: instancePath + "/results", schemaPath: "#/properties/results/minItems", keyword: "minItems", params: { limit: 1 }, message: "must NOT have fewer than 1 items" }];
+              var valid2 = _errs5 === errors;
+            } else {
+              var valid2 = true;
+            }
+            if (valid2) {
+              if (data.results !== void 0 && func0.call(data, "results")) {
+                let data4 = data.results;
+                const _errs13 = errors;
+                if (errors === _errs13) {
+                  if (Array.isArray(data4)) {
+                    var valid5 = true;
+                    const len0 = data4.length;
+                    for (let i0 = 0; i0 < len0; i0++) {
+                      let data5 = data4[i0];
+                      const _errs15 = errors;
+                      if (errors === _errs15) {
+                        if (data5 && typeof data5 == "object" && !Array.isArray(data5)) {
+                          let missing2;
+                          if ((data5.title === void 0 || !func0.call(data5, "title")) && (missing2 = "title") || (data5.idea === void 0 || !func0.call(data5, "idea")) && (missing2 = "idea") || (data5.scope === void 0 || !func0.call(data5, "scope")) && (missing2 = "scope")) {
+                            validate20.errors = [{ instancePath: instancePath + "/results/" + i0, schemaPath: "#/then/properties/results/items/required", keyword: "required", params: { missingProperty: missing2 }, message: "must have required property '" + missing2 + "'" }];
                             return false;
                           } else {
-                            var valid1 = true;
-                            const len0 = data3.length;
-                            for (let i0 = 0; i0 < len0; i0++) {
-                              let data4 = data3[i0];
-                              const _errs9 = errors;
-                              if (errors === _errs9) {
-                                if (data4 && typeof data4 == "object" && !Array.isArray(data4)) {
-                                  let missing1;
-                                  if ((data4.id === void 0 || !func0.call(data4, "id")) && (missing1 = "id") || (data4.title === void 0 || !func0.call(data4, "title")) && (missing1 = "title") || (data4.question === void 0 || !func0.call(data4, "question")) && (missing1 = "question") || (data4.assumptions === void 0 || !func0.call(data4, "assumptions")) && (missing1 = "assumptions") || (data4.conclusion === void 0 || !func0.call(data4, "conclusion")) && (missing1 = "conclusion") || (data4.idea === void 0 || !func0.call(data4, "idea")) && (missing1 = "idea") || (data4.scope === void 0 || !func0.call(data4, "scope")) && (missing1 = "scope") || (data4.source === void 0 || !func0.call(data4, "source")) && (missing1 = "source")) {
-                                    validate20.errors = [{ instancePath: instancePath + "/results/" + i0, schemaPath: "#/properties/results/items/required", keyword: "required", params: { missingProperty: missing1 }, message: "must have required property '" + missing1 + "'" }];
+                            if (data5.source !== void 0 && func0.call(data5, "source")) {
+                              let data6 = data5.source;
+                              const _errs17 = errors;
+                              if (errors === _errs17) {
+                                if (data6 && typeof data6 == "object" && !Array.isArray(data6)) {
+                                  let missing3;
+                                  if ((data6.file === void 0 || !func0.call(data6, "file")) && (missing3 = "file")) {
+                                    validate20.errors = [{ instancePath: instancePath + "/results/" + i0 + "/source", schemaPath: "#/then/properties/results/items/properties/source/required", keyword: "required", params: { missingProperty: missing3 }, message: "must have required property '" + missing3 + "'" }];
                                     return false;
                                   } else {
-                                    const _errs11 = errors;
-                                    for (const key1 of Object.keys(data4)) {
-                                      if (!(key1 === "id" || key1 === "title" || key1 === "question" || key1 === "assumptions" || key1 === "conclusion" || key1 === "idea" || key1 === "scope" || key1 === "source")) {
-                                        validate20.errors = [{ instancePath: instancePath + "/results/" + i0, schemaPath: "#/properties/results/items/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key1 }, message: "must NOT have additional properties" }];
-                                        return false;
-                                        break;
-                                      }
-                                    }
-                                    if (_errs11 === errors) {
-                                      if (data4.id !== void 0 && func0.call(data4, "id")) {
-                                        let data5 = data4.id;
-                                        const _errs12 = errors;
-                                        if (errors === _errs12) {
-                                          if (typeof data5 === "string") {
-                                            if (!pattern6.test(data5)) {
-                                              validate20.errors = [{ instancePath: instancePath + "/results/" + i0 + "/id", schemaPath: "#/properties/results/items/properties/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]*$" }, message: 'must match pattern "^[a-z][a-z0-9-]*$"' }];
-                                              return false;
-                                            }
-                                          } else {
-                                            validate20.errors = [{ instancePath: instancePath + "/results/" + i0 + "/id", schemaPath: "#/properties/results/items/properties/id/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
+                                    if (data6.file !== void 0 && func0.call(data6, "file")) {
+                                      let data7 = data6.file;
+                                      const _errs19 = errors;
+                                      if (errors === _errs19) {
+                                        if (typeof data7 === "string") {
+                                          if (!pattern6.test(data7)) {
+                                            validate20.errors = [{ instancePath: instancePath + "/results/" + i0 + "/source/file", schemaPath: "#/then/properties/results/items/properties/source/properties/file/pattern", keyword: "pattern", params: { pattern: "^[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*\\.tex$" }, message: 'must match pattern "^[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*\\.tex$"' }];
                                             return false;
                                           }
-                                        }
-                                        var valid2 = _errs12 === errors;
-                                      } else {
-                                        var valid2 = true;
-                                      }
-                                      if (valid2) {
-                                        if (data4.title !== void 0 && func0.call(data4, "title")) {
-                                          let data6 = data4.title;
-                                          const _errs14 = errors;
-                                          if (errors === _errs14) {
-                                            if (typeof data6 === "string") {
-                                              if (!pattern4.test(data6)) {
-                                                validate20.errors = [{ instancePath: instancePath + "/results/" + i0 + "/title", schemaPath: "#/properties/results/items/properties/title/pattern", keyword: "pattern", params: { pattern: "\\S" }, message: 'must match pattern "\\S"' }];
-                                                return false;
-                                              }
-                                            } else {
-                                              validate20.errors = [{ instancePath: instancePath + "/results/" + i0 + "/title", schemaPath: "#/properties/results/items/properties/title/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
-                                              return false;
-                                            }
-                                          }
-                                          var valid2 = _errs14 === errors;
                                         } else {
-                                          var valid2 = true;
-                                        }
-                                        if (valid2) {
-                                          if (data4.question !== void 0 && func0.call(data4, "question")) {
-                                            let data7 = data4.question;
-                                            const _errs16 = errors;
-                                            if (errors === _errs16) {
-                                              if (typeof data7 === "string") {
-                                                if (!pattern4.test(data7)) {
-                                                  validate20.errors = [{ instancePath: instancePath + "/results/" + i0 + "/question", schemaPath: "#/properties/results/items/properties/question/pattern", keyword: "pattern", params: { pattern: "\\S" }, message: 'must match pattern "\\S"' }];
-                                                  return false;
-                                                }
-                                              } else {
-                                                validate20.errors = [{ instancePath: instancePath + "/results/" + i0 + "/question", schemaPath: "#/properties/results/items/properties/question/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
-                                                return false;
-                                              }
-                                            }
-                                            var valid2 = _errs16 === errors;
-                                          } else {
-                                            var valid2 = true;
-                                          }
-                                          if (valid2) {
-                                            if (data4.assumptions !== void 0 && func0.call(data4, "assumptions")) {
-                                              let data8 = data4.assumptions;
-                                              const _errs18 = errors;
-                                              if (errors === _errs18) {
-                                                if (typeof data8 === "string") {
-                                                  if (!pattern4.test(data8)) {
-                                                    validate20.errors = [{ instancePath: instancePath + "/results/" + i0 + "/assumptions", schemaPath: "#/properties/results/items/properties/assumptions/pattern", keyword: "pattern", params: { pattern: "\\S" }, message: 'must match pattern "\\S"' }];
-                                                    return false;
-                                                  }
-                                                } else {
-                                                  validate20.errors = [{ instancePath: instancePath + "/results/" + i0 + "/assumptions", schemaPath: "#/properties/results/items/properties/assumptions/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
-                                                  return false;
-                                                }
-                                              }
-                                              var valid2 = _errs18 === errors;
-                                            } else {
-                                              var valid2 = true;
-                                            }
-                                            if (valid2) {
-                                              if (data4.conclusion !== void 0 && func0.call(data4, "conclusion")) {
-                                                let data9 = data4.conclusion;
-                                                const _errs20 = errors;
-                                                if (errors === _errs20) {
-                                                  if (typeof data9 === "string") {
-                                                    if (!pattern4.test(data9)) {
-                                                      validate20.errors = [{ instancePath: instancePath + "/results/" + i0 + "/conclusion", schemaPath: "#/properties/results/items/properties/conclusion/pattern", keyword: "pattern", params: { pattern: "\\S" }, message: 'must match pattern "\\S"' }];
-                                                      return false;
-                                                    }
-                                                  } else {
-                                                    validate20.errors = [{ instancePath: instancePath + "/results/" + i0 + "/conclusion", schemaPath: "#/properties/results/items/properties/conclusion/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
-                                                    return false;
-                                                  }
-                                                }
-                                                var valid2 = _errs20 === errors;
-                                              } else {
-                                                var valid2 = true;
-                                              }
-                                              if (valid2) {
-                                                if (data4.idea !== void 0 && func0.call(data4, "idea")) {
-                                                  let data10 = data4.idea;
-                                                  const _errs22 = errors;
-                                                  if (errors === _errs22) {
-                                                    if (typeof data10 === "string") {
-                                                      if (!pattern4.test(data10)) {
-                                                        validate20.errors = [{ instancePath: instancePath + "/results/" + i0 + "/idea", schemaPath: "#/properties/results/items/properties/idea/pattern", keyword: "pattern", params: { pattern: "\\S" }, message: 'must match pattern "\\S"' }];
-                                                        return false;
-                                                      }
-                                                    } else {
-                                                      validate20.errors = [{ instancePath: instancePath + "/results/" + i0 + "/idea", schemaPath: "#/properties/results/items/properties/idea/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
-                                                      return false;
-                                                    }
-                                                  }
-                                                  var valid2 = _errs22 === errors;
-                                                } else {
-                                                  var valid2 = true;
-                                                }
-                                                if (valid2) {
-                                                  if (data4.scope !== void 0 && func0.call(data4, "scope")) {
-                                                    let data11 = data4.scope;
-                                                    const _errs24 = errors;
-                                                    if (errors === _errs24) {
-                                                      if (typeof data11 === "string") {
-                                                        if (!pattern4.test(data11)) {
-                                                          validate20.errors = [{ instancePath: instancePath + "/results/" + i0 + "/scope", schemaPath: "#/properties/results/items/properties/scope/pattern", keyword: "pattern", params: { pattern: "\\S" }, message: 'must match pattern "\\S"' }];
-                                                          return false;
-                                                        }
-                                                      } else {
-                                                        validate20.errors = [{ instancePath: instancePath + "/results/" + i0 + "/scope", schemaPath: "#/properties/results/items/properties/scope/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
-                                                        return false;
-                                                      }
-                                                    }
-                                                    var valid2 = _errs24 === errors;
-                                                  } else {
-                                                    var valid2 = true;
-                                                  }
-                                                  if (valid2) {
-                                                    if (data4.source !== void 0 && func0.call(data4, "source")) {
-                                                      let data12 = data4.source;
-                                                      const _errs26 = errors;
-                                                      if (errors === _errs26) {
-                                                        if (data12 && typeof data12 == "object" && !Array.isArray(data12)) {
-                                                          let missing2;
-                                                          if ((data12.file === void 0 || !func0.call(data12, "file")) && (missing2 = "file") || (data12.label === void 0 || !func0.call(data12, "label")) && (missing2 = "label") || (data12.tex === void 0 || !func0.call(data12, "tex")) && (missing2 = "tex")) {
-                                                            validate20.errors = [{ instancePath: instancePath + "/results/" + i0 + "/source", schemaPath: "#/properties/results/items/properties/source/required", keyword: "required", params: { missingProperty: missing2 }, message: "must have required property '" + missing2 + "'" }];
-                                                            return false;
-                                                          } else {
-                                                            const _errs28 = errors;
-                                                            for (const key2 of Object.keys(data12)) {
-                                                              if (!(key2 === "file" || key2 === "label" || key2 === "tex")) {
-                                                                validate20.errors = [{ instancePath: instancePath + "/results/" + i0 + "/source", schemaPath: "#/properties/results/items/properties/source/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key2 }, message: "must NOT have additional properties" }];
-                                                                return false;
-                                                                break;
-                                                              }
-                                                            }
-                                                            if (_errs28 === errors) {
-                                                              if (data12.file !== void 0 && func0.call(data12, "file")) {
-                                                                let data13 = data12.file;
-                                                                const _errs29 = errors;
-                                                                if (errors === _errs29) {
-                                                                  if (typeof data13 === "string") {
-                                                                    if (!pattern13.test(data13)) {
-                                                                      validate20.errors = [{ instancePath: instancePath + "/results/" + i0 + "/source/file", schemaPath: "#/properties/results/items/properties/source/properties/file/pattern", keyword: "pattern", params: { pattern: "^[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*\\.tex$" }, message: 'must match pattern "^[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*\\.tex$"' }];
-                                                                      return false;
-                                                                    }
-                                                                  } else {
-                                                                    validate20.errors = [{ instancePath: instancePath + "/results/" + i0 + "/source/file", schemaPath: "#/properties/results/items/properties/source/properties/file/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
-                                                                    return false;
-                                                                  }
-                                                                }
-                                                                var valid3 = _errs29 === errors;
-                                                              } else {
-                                                                var valid3 = true;
-                                                              }
-                                                              if (valid3) {
-                                                                if (data12.label !== void 0 && func0.call(data12, "label")) {
-                                                                  let data14 = data12.label;
-                                                                  const _errs31 = errors;
-                                                                  if (errors === _errs31) {
-                                                                    if (typeof data14 === "string") {
-                                                                      if (!pattern14.test(data14)) {
-                                                                        validate20.errors = [{ instancePath: instancePath + "/results/" + i0 + "/source/label", schemaPath: "#/properties/results/items/properties/source/properties/label/pattern", keyword: "pattern", params: { pattern: "^[A-Za-z0-9:_.-]+$" }, message: 'must match pattern "^[A-Za-z0-9:_.-]+$"' }];
-                                                                        return false;
-                                                                      }
-                                                                    } else {
-                                                                      validate20.errors = [{ instancePath: instancePath + "/results/" + i0 + "/source/label", schemaPath: "#/properties/results/items/properties/source/properties/label/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
-                                                                      return false;
-                                                                    }
-                                                                  }
-                                                                  var valid3 = _errs31 === errors;
-                                                                } else {
-                                                                  var valid3 = true;
-                                                                }
-                                                                if (valid3) {
-                                                                  if (data12.tex !== void 0 && func0.call(data12, "tex")) {
-                                                                    let data15 = data12.tex;
-                                                                    const _errs33 = errors;
-                                                                    if (errors === _errs33) {
-                                                                      if (typeof data15 === "string") {
-                                                                        if (!pattern4.test(data15)) {
-                                                                          validate20.errors = [{ instancePath: instancePath + "/results/" + i0 + "/source/tex", schemaPath: "#/properties/results/items/properties/source/properties/tex/pattern", keyword: "pattern", params: { pattern: "\\S" }, message: 'must match pattern "\\S"' }];
-                                                                          return false;
-                                                                        }
-                                                                      } else {
-                                                                        validate20.errors = [{ instancePath: instancePath + "/results/" + i0 + "/source/tex", schemaPath: "#/properties/results/items/properties/source/properties/tex/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
-                                                                        return false;
-                                                                      }
-                                                                    }
-                                                                    var valid3 = _errs33 === errors;
-                                                                  } else {
-                                                                    var valid3 = true;
-                                                                  }
-                                                                }
-                                                              }
-                                                            }
-                                                          }
-                                                        } else {
-                                                          validate20.errors = [{ instancePath: instancePath + "/results/" + i0 + "/source", schemaPath: "#/properties/results/items/properties/source/type", keyword: "type", params: { type: "object" }, message: "must be object" }];
-                                                          return false;
-                                                        }
-                                                      }
-                                                      var valid2 = _errs26 === errors;
-                                                    } else {
-                                                      var valid2 = true;
-                                                    }
-                                                  }
-                                                }
-                                              }
-                                            }
-                                          }
+                                          validate20.errors = [{ instancePath: instancePath + "/results/" + i0 + "/source/file", schemaPath: "#/then/properties/results/items/properties/source/properties/file/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
+                                          return false;
                                         }
                                       }
                                     }
                                   }
                                 } else {
-                                  validate20.errors = [{ instancePath: instancePath + "/results/" + i0, schemaPath: "#/properties/results/items/type", keyword: "type", params: { type: "object" }, message: "must be object" }];
+                                  validate20.errors = [{ instancePath: instancePath + "/results/" + i0 + "/source", schemaPath: "#/then/properties/results/items/properties/source/type", keyword: "type", params: { type: "object" }, message: "must be object" }];
                                   return false;
                                 }
-                              }
-                              var valid1 = _errs9 === errors;
-                              if (!valid1) {
-                                break;
                               }
                             }
                           }
                         } else {
-                          validate20.errors = [{ instancePath: instancePath + "/results", schemaPath: "#/properties/results/type", keyword: "type", params: { type: "array" }, message: "must be array" }];
+                          validate20.errors = [{ instancePath: instancePath + "/results/" + i0, schemaPath: "#/then/properties/results/items/type", keyword: "type", params: { type: "object" }, message: "must be object" }];
                           return false;
                         }
                       }
-                      var valid0 = _errs7 === errors;
-                    } else {
-                      var valid0 = true;
+                      var valid5 = _errs15 === errors;
+                      if (!valid5) {
+                        break;
+                      }
                     }
-                    if (valid0) {
-                      if (data.$schema !== void 0 && func0.call(data, "$schema")) {
-                        let data16 = data.$schema;
-                        const _errs35 = errors;
-                        if (errors === _errs35) {
+                  } else {
+                    validate20.errors = [{ instancePath: instancePath + "/results", schemaPath: "#/then/properties/results/type", keyword: "type", params: { type: "array" }, message: "must be array" }];
+                    return false;
+                  }
+                }
+                var valid2 = _errs13 === errors;
+              } else {
+                var valid2 = true;
+              }
+            }
+          }
+        }
+        var _valid0 = _errs4 === errors;
+        valid0 = _valid0;
+        if (valid0) {
+          var props0 = {};
+          props0.document = true;
+          props0.results = true;
+          props0.version = true;
+        }
+      }
+      if (!valid0) {
+        const err1 = { instancePath, schemaPath: "#/if", keyword: "if", params: { failingKeyword: "then" }, message: 'must match "then" schema' };
+        if (vErrors === null) {
+          vErrors = [err1];
+        } else {
+          vErrors.push(err1);
+        }
+        errors++;
+        validate20.errors = vErrors;
+        return false;
+      }
+      if (errors === 0) {
+        if (data && typeof data == "object" && !Array.isArray(data)) {
+          let missing4;
+          if ((data.version === void 0 || !func0.call(data, "version")) && (missing4 = "version") || (data.title === void 0 || !func0.call(data, "title")) && (missing4 = "title") || (data.results === void 0 || !func0.call(data, "results")) && (missing4 = "results")) {
+            validate20.errors = [{ instancePath, schemaPath: "#/required", keyword: "required", params: { missingProperty: missing4 }, message: "must have required property '" + missing4 + "'" }];
+            return false;
+          } else {
+            const _errs21 = errors;
+            for (const key1 of Object.keys(data)) {
+              if (!(key1 === "$schema" || key1 === "version" || key1 === "title" || key1 === "document" || key1 === "verification" || key1 === "results")) {
+                validate20.errors = [{ instancePath, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key1 }, message: "must NOT have additional properties" }];
+                return false;
+                break;
+              }
+            }
+            if (_errs21 === errors) {
+              if (data.$schema !== void 0 && func0.call(data, "$schema")) {
+                let data8 = data.$schema;
+                const _errs22 = errors;
+                if (errors === _errs22) {
+                  if (typeof data8 === "string") {
+                    if (!pattern7.test(data8)) {
+                      validate20.errors = [{ instancePath: instancePath + "/$schema", schemaPath: "#/properties/%24schema/pattern", keyword: "pattern", params: { pattern: "\\S" }, message: 'must match pattern "\\S"' }];
+                      return false;
+                    }
+                  } else {
+                    validate20.errors = [{ instancePath: instancePath + "/$schema", schemaPath: "#/properties/%24schema/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
+                    return false;
+                  }
+                }
+                var valid8 = _errs22 === errors;
+              } else {
+                var valid8 = true;
+              }
+              if (valid8) {
+                if (data.version !== void 0 && func0.call(data, "version")) {
+                  let data9 = data.version;
+                  const _errs24 = errors;
+                  if (!(data9 === "0.1.0" || data9 === "0.2.0")) {
+                    validate20.errors = [{ instancePath: instancePath + "/version", schemaPath: "#/properties/version/enum", keyword: "enum", params: { allowedValues: schema31.properties.version.enum }, message: "must be equal to one of the allowed values" }];
+                    return false;
+                  }
+                  var valid8 = _errs24 === errors;
+                } else {
+                  var valid8 = true;
+                }
+                if (valid8) {
+                  if (data.title !== void 0 && func0.call(data, "title")) {
+                    let data10 = data.title;
+                    const _errs25 = errors;
+                    const _errs26 = errors;
+                    if (errors === _errs26) {
+                      if (typeof data10 === "string") {
+                        if (!pattern7.test(data10)) {
+                          validate20.errors = [{ instancePath: instancePath + "/title", schemaPath: "#/$defs/text/pattern", keyword: "pattern", params: { pattern: "\\S" }, message: 'must match pattern "\\S"' }];
+                          return false;
+                        }
+                      } else {
+                        validate20.errors = [{ instancePath: instancePath + "/title", schemaPath: "#/$defs/text/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
+                        return false;
+                      }
+                    }
+                    var valid8 = _errs25 === errors;
+                  } else {
+                    var valid8 = true;
+                  }
+                  if (valid8) {
+                    if (data.document !== void 0 && func0.call(data, "document")) {
+                      let data11 = data.document;
+                      const _errs28 = errors;
+                      const _errs29 = errors;
+                      let valid10 = false;
+                      let passing0 = null;
+                      const _errs30 = errors;
+                      const _errs31 = errors;
+                      if (errors === _errs31) {
+                        if (data11 && typeof data11 == "object" && !Array.isArray(data11)) {
+                          let missing5;
+                          if ((data11.repository === void 0 || !func0.call(data11, "repository")) && (missing5 = "repository") || (data11.revision === void 0 || !func0.call(data11, "revision")) && (missing5 = "revision")) {
+                            const err2 = { instancePath: instancePath + "/document", schemaPath: "#/$defs/pin/required", keyword: "required", params: { missingProperty: missing5 }, message: "must have required property '" + missing5 + "'" };
+                            if (vErrors === null) {
+                              vErrors = [err2];
+                            } else {
+                              vErrors.push(err2);
+                            }
+                            errors++;
+                          } else {
+                            const _errs33 = errors;
+                            for (const key2 of Object.keys(data11)) {
+                              if (!(key2 === "repository" || key2 === "revision")) {
+                                const err3 = { instancePath: instancePath + "/document", schemaPath: "#/$defs/pin/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key2 }, message: "must NOT have additional properties" };
+                                if (vErrors === null) {
+                                  vErrors = [err3];
+                                } else {
+                                  vErrors.push(err3);
+                                }
+                                errors++;
+                                break;
+                              }
+                            }
+                            if (_errs33 === errors) {
+                              if (data11.repository !== void 0 && func0.call(data11, "repository")) {
+                                let data12 = data11.repository;
+                                const _errs34 = errors;
+                                if (errors === _errs34) {
+                                  if (typeof data12 === "string") {
+                                    if (!pattern4.test(data12)) {
+                                      const err4 = { instancePath: instancePath + "/document/repository", schemaPath: "#/$defs/pin/properties/repository/pattern", keyword: "pattern", params: { pattern: "^https://[^\\s]+$" }, message: 'must match pattern "^https://[^\\s]+$"' };
+                                      if (vErrors === null) {
+                                        vErrors = [err4];
+                                      } else {
+                                        vErrors.push(err4);
+                                      }
+                                      errors++;
+                                    }
+                                  } else {
+                                    const err5 = { instancePath: instancePath + "/document/repository", schemaPath: "#/$defs/pin/properties/repository/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                                    if (vErrors === null) {
+                                      vErrors = [err5];
+                                    } else {
+                                      vErrors.push(err5);
+                                    }
+                                    errors++;
+                                  }
+                                }
+                                var valid12 = _errs34 === errors;
+                              } else {
+                                var valid12 = true;
+                              }
+                              if (valid12) {
+                                if (data11.revision !== void 0 && func0.call(data11, "revision")) {
+                                  let data13 = data11.revision;
+                                  const _errs36 = errors;
+                                  if (errors === _errs36) {
+                                    if (typeof data13 === "string") {
+                                      if (!pattern5.test(data13)) {
+                                        const err6 = { instancePath: instancePath + "/document/revision", schemaPath: "#/$defs/pin/properties/revision/pattern", keyword: "pattern", params: { pattern: "^[0-9a-f]{40}$" }, message: 'must match pattern "^[0-9a-f]{40}$"' };
+                                        if (vErrors === null) {
+                                          vErrors = [err6];
+                                        } else {
+                                          vErrors.push(err6);
+                                        }
+                                        errors++;
+                                      }
+                                    } else {
+                                      const err7 = { instancePath: instancePath + "/document/revision", schemaPath: "#/$defs/pin/properties/revision/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                                      if (vErrors === null) {
+                                        vErrors = [err7];
+                                      } else {
+                                        vErrors.push(err7);
+                                      }
+                                      errors++;
+                                    }
+                                  }
+                                  var valid12 = _errs36 === errors;
+                                } else {
+                                  var valid12 = true;
+                                }
+                              }
+                            }
+                          }
+                        } else {
+                          const err8 = { instancePath: instancePath + "/document", schemaPath: "#/$defs/pin/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+                          if (vErrors === null) {
+                            vErrors = [err8];
+                          } else {
+                            vErrors.push(err8);
+                          }
+                          errors++;
+                        }
+                      }
+                      var _valid1 = _errs30 === errors;
+                      if (_valid1) {
+                        valid10 = true;
+                        passing0 = 0;
+                        var props1 = true;
+                      }
+                      const _errs38 = errors;
+                      if (errors === _errs38) {
+                        if (data11 && typeof data11 == "object" && !Array.isArray(data11)) {
+                          let missing6;
+                          if ((data11.url === void 0 || !func0.call(data11, "url")) && (missing6 = "url")) {
+                            const err9 = { instancePath: instancePath + "/document", schemaPath: "#/properties/document/oneOf/1/required", keyword: "required", params: { missingProperty: missing6 }, message: "must have required property '" + missing6 + "'" };
+                            if (vErrors === null) {
+                              vErrors = [err9];
+                            } else {
+                              vErrors.push(err9);
+                            }
+                            errors++;
+                          } else {
+                            const _errs40 = errors;
+                            for (const key3 of Object.keys(data11)) {
+                              if (!(key3 === "url")) {
+                                const err10 = { instancePath: instancePath + "/document", schemaPath: "#/properties/document/oneOf/1/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key3 }, message: "must NOT have additional properties" };
+                                if (vErrors === null) {
+                                  vErrors = [err10];
+                                } else {
+                                  vErrors.push(err10);
+                                }
+                                errors++;
+                                break;
+                              }
+                            }
+                            if (_errs40 === errors) {
+                              if (data11.url !== void 0 && func0.call(data11, "url")) {
+                                let data14 = data11.url;
+                                const _errs41 = errors;
+                                if (errors === _errs41) {
+                                  if (typeof data14 === "string") {
+                                    if (!pattern11.test(data14)) {
+                                      const err11 = { instancePath: instancePath + "/document/url", schemaPath: "#/properties/document/oneOf/1/properties/url/pattern", keyword: "pattern", params: { pattern: "^https://[^/\\s?#<>\\\\]+(?:[/?#][^\\s<>\\\\]*)?$" }, message: 'must match pattern "^https://[^/\\s?#<>\\\\]+(?:[/?#][^\\s<>\\\\]*)?$"' };
+                                      if (vErrors === null) {
+                                        vErrors = [err11];
+                                      } else {
+                                        vErrors.push(err11);
+                                      }
+                                      errors++;
+                                    }
+                                  } else {
+                                    const err12 = { instancePath: instancePath + "/document/url", schemaPath: "#/properties/document/oneOf/1/properties/url/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                                    if (vErrors === null) {
+                                      vErrors = [err12];
+                                    } else {
+                                      vErrors.push(err12);
+                                    }
+                                    errors++;
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        } else {
+                          const err13 = { instancePath: instancePath + "/document", schemaPath: "#/properties/document/oneOf/1/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+                          if (vErrors === null) {
+                            vErrors = [err13];
+                          } else {
+                            vErrors.push(err13);
+                          }
+                          errors++;
+                        }
+                      }
+                      var _valid1 = _errs38 === errors;
+                      if (_valid1 && valid10) {
+                        valid10 = false;
+                        passing0 = [passing0, 1];
+                      } else {
+                        if (_valid1) {
+                          valid10 = true;
+                          passing0 = 1;
+                          if (props1 !== true) {
+                            props1 = true;
+                          }
+                        }
+                        const _errs43 = errors;
+                        if (errors === _errs43) {
+                          if (data11 && typeof data11 == "object" && !Array.isArray(data11)) {
+                            let missing7;
+                            if ((data11.file === void 0 || !func0.call(data11, "file")) && (missing7 = "file")) {
+                              const err14 = { instancePath: instancePath + "/document", schemaPath: "#/properties/document/oneOf/2/required", keyword: "required", params: { missingProperty: missing7 }, message: "must have required property '" + missing7 + "'" };
+                              if (vErrors === null) {
+                                vErrors = [err14];
+                              } else {
+                                vErrors.push(err14);
+                              }
+                              errors++;
+                            } else {
+                              const _errs45 = errors;
+                              for (const key4 of Object.keys(data11)) {
+                                if (!(key4 === "file")) {
+                                  const err15 = { instancePath: instancePath + "/document", schemaPath: "#/properties/document/oneOf/2/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key4 }, message: "must NOT have additional properties" };
+                                  if (vErrors === null) {
+                                    vErrors = [err15];
+                                  } else {
+                                    vErrors.push(err15);
+                                  }
+                                  errors++;
+                                  break;
+                                }
+                              }
+                              if (_errs45 === errors) {
+                                if (data11.file !== void 0 && func0.call(data11, "file")) {
+                                  let data15 = data11.file;
+                                  const _errs46 = errors;
+                                  if (errors === _errs46) {
+                                    if (typeof data15 === "string") {
+                                      if (!pattern12.test(data15)) {
+                                        const err16 = { instancePath: instancePath + "/document/file", schemaPath: "#/properties/document/oneOf/2/properties/file/pattern", keyword: "pattern", params: { pattern: "^(?:(?!\\.{1,2}/)[^/\\\\:<>\\x22|\\x00-\\x1f]+/)*[^/\\\\:<>\\x22|\\x00-\\x1f]+\\.pdf$" }, message: 'must match pattern "^(?:(?!\\.{1,2}/)[^/\\\\:<>\\x22|\\x00-\\x1f]+/)*[^/\\\\:<>\\x22|\\x00-\\x1f]+\\.pdf$"' };
+                                        if (vErrors === null) {
+                                          vErrors = [err16];
+                                        } else {
+                                          vErrors.push(err16);
+                                        }
+                                        errors++;
+                                      }
+                                    } else {
+                                      const err17 = { instancePath: instancePath + "/document/file", schemaPath: "#/properties/document/oneOf/2/properties/file/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                                      if (vErrors === null) {
+                                        vErrors = [err17];
+                                      } else {
+                                        vErrors.push(err17);
+                                      }
+                                      errors++;
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          } else {
+                            const err18 = { instancePath: instancePath + "/document", schemaPath: "#/properties/document/oneOf/2/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+                            if (vErrors === null) {
+                              vErrors = [err18];
+                            } else {
+                              vErrors.push(err18);
+                            }
+                            errors++;
+                          }
+                        }
+                        var _valid1 = _errs43 === errors;
+                        if (_valid1 && valid10) {
+                          valid10 = false;
+                          passing0 = [passing0, 2];
+                        } else {
+                          if (_valid1) {
+                            valid10 = true;
+                            passing0 = 2;
+                            if (props1 !== true) {
+                              props1 = true;
+                            }
+                          }
+                        }
+                      }
+                      if (!valid10) {
+                        const err19 = { instancePath: instancePath + "/document", schemaPath: "#/properties/document/oneOf", keyword: "oneOf", params: { passingSchemas: passing0 }, message: "must match exactly one schema in oneOf" };
+                        if (vErrors === null) {
+                          vErrors = [err19];
+                        } else {
+                          vErrors.push(err19);
+                        }
+                        errors++;
+                        validate20.errors = vErrors;
+                        return false;
+                      } else {
+                        errors = _errs29;
+                        if (vErrors !== null) {
+                          if (_errs29) {
+                            vErrors.length = _errs29;
+                          } else {
+                            vErrors = null;
+                          }
+                        }
+                      }
+                      var valid8 = _errs28 === errors;
+                    } else {
+                      var valid8 = true;
+                    }
+                    if (valid8) {
+                      if (data.verification !== void 0 && func0.call(data, "verification")) {
+                        let data16 = data.verification;
+                        const _errs48 = errors;
+                        const _errs49 = errors;
+                        if (errors === _errs49) {
                           if (typeof data16 === "string") {
-                            if (!pattern4.test(data16)) {
-                              validate20.errors = [{ instancePath: instancePath + "/$schema", schemaPath: "#/properties/%24schema/pattern", keyword: "pattern", params: { pattern: "\\S" }, message: 'must match pattern "\\S"' }];
+                            if (!pattern7.test(data16)) {
+                              validate20.errors = [{ instancePath: instancePath + "/verification", schemaPath: "#/$defs/text/pattern", keyword: "pattern", params: { pattern: "\\S" }, message: 'must match pattern "\\S"' }];
                               return false;
                             }
                           } else {
-                            validate20.errors = [{ instancePath: instancePath + "/$schema", schemaPath: "#/properties/%24schema/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
+                            validate20.errors = [{ instancePath: instancePath + "/verification", schemaPath: "#/$defs/text/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
                             return false;
                           }
                         }
-                        var valid0 = _errs35 === errors;
+                        var valid8 = _errs48 === errors;
                       } else {
-                        var valid0 = true;
+                        var valid8 = true;
                       }
-                      if (valid0) {
-                        if (data.document !== void 0 && func0.call(data, "document")) {
-                          let data17 = data.document;
-                          const _errs37 = errors;
-                          if (errors === _errs37) {
-                            if (data17 && typeof data17 == "object" && !Array.isArray(data17)) {
-                              let missing3;
-                              if ((data17.repository === void 0 || !func0.call(data17, "repository")) && (missing3 = "repository") || (data17.revision === void 0 || !func0.call(data17, "revision")) && (missing3 = "revision")) {
-                                validate20.errors = [{ instancePath: instancePath + "/document", schemaPath: "#/properties/document/required", keyword: "required", params: { missingProperty: missing3 }, message: "must have required property '" + missing3 + "'" }];
+                      if (valid8) {
+                        if (data.results !== void 0 && func0.call(data, "results")) {
+                          let data17 = data.results;
+                          const _errs51 = errors;
+                          if (errors === _errs51) {
+                            if (Array.isArray(data17)) {
+                              if (data17.length < 1) {
+                                validate20.errors = [{ instancePath: instancePath + "/results", schemaPath: "#/properties/results/minItems", keyword: "minItems", params: { limit: 1 }, message: "must NOT have fewer than 1 items" }];
                                 return false;
                               } else {
-                                const _errs39 = errors;
-                                for (const key3 of Object.keys(data17)) {
-                                  if (!(key3 === "repository" || key3 === "revision")) {
-                                    validate20.errors = [{ instancePath: instancePath + "/document", schemaPath: "#/properties/document/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key3 }, message: "must NOT have additional properties" }];
-                                    return false;
+                                var valid16 = true;
+                                const len1 = data17.length;
+                                for (let i1 = 0; i1 < len1; i1++) {
+                                  const _errs53 = errors;
+                                  if (!validate21(data17[i1], { instancePath: instancePath + "/results/" + i1, parentData: data17, parentDataProperty: i1, rootData, dynamicAnchors })) {
+                                    vErrors = vErrors === null ? validate21.errors : vErrors.concat(validate21.errors);
+                                    errors = vErrors.length;
+                                  }
+                                  var valid16 = _errs53 === errors;
+                                  if (!valid16) {
                                     break;
-                                  }
-                                }
-                                if (_errs39 === errors) {
-                                  if (data17.repository !== void 0 && func0.call(data17, "repository")) {
-                                    let data18 = data17.repository;
-                                    const _errs40 = errors;
-                                    if (errors === _errs40) {
-                                      if (typeof data18 === "string") {
-                                        if (!pattern17.test(data18)) {
-                                          validate20.errors = [{ instancePath: instancePath + "/document/repository", schemaPath: "#/properties/document/properties/repository/pattern", keyword: "pattern", params: { pattern: "^https://[^\\s]+$" }, message: 'must match pattern "^https://[^\\s]+$"' }];
-                                          return false;
-                                        }
-                                      } else {
-                                        validate20.errors = [{ instancePath: instancePath + "/document/repository", schemaPath: "#/properties/document/properties/repository/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
-                                        return false;
-                                      }
-                                    }
-                                    var valid4 = _errs40 === errors;
-                                  } else {
-                                    var valid4 = true;
-                                  }
-                                  if (valid4) {
-                                    if (data17.revision !== void 0 && func0.call(data17, "revision")) {
-                                      let data19 = data17.revision;
-                                      const _errs42 = errors;
-                                      if (errors === _errs42) {
-                                        if (typeof data19 === "string") {
-                                          if (!pattern18.test(data19)) {
-                                            validate20.errors = [{ instancePath: instancePath + "/document/revision", schemaPath: "#/properties/document/properties/revision/pattern", keyword: "pattern", params: { pattern: "^[0-9a-f]{40}$" }, message: 'must match pattern "^[0-9a-f]{40}$"' }];
-                                            return false;
-                                          }
-                                        } else {
-                                          validate20.errors = [{ instancePath: instancePath + "/document/revision", schemaPath: "#/properties/document/properties/revision/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
-                                          return false;
-                                        }
-                                      }
-                                      var valid4 = _errs42 === errors;
-                                    } else {
-                                      var valid4 = true;
-                                    }
                                   }
                                 }
                               }
                             } else {
-                              validate20.errors = [{ instancePath: instancePath + "/document", schemaPath: "#/properties/document/type", keyword: "type", params: { type: "object" }, message: "must be object" }];
+                              validate20.errors = [{ instancePath: instancePath + "/results", schemaPath: "#/properties/results/type", keyword: "type", params: { type: "array" }, message: "must be array" }];
                               return false;
                             }
                           }
-                          var valid0 = _errs37 === errors;
+                          var valid8 = _errs51 === errors;
                         } else {
-                          var valid0 = true;
+                          var valid8 = true;
                         }
                       }
                     }
@@ -1377,7 +2010,7 @@ function parseIndex(text) {
   const places = /* @__PURE__ */ new Set();
   for (const result of index.results) {
     const { id, source } = result;
-    const location = `${source.file}#${source.label}`;
+    const location = "tex" in source ? `${source.file}#${source.label}` : JSON.stringify([source.locator, source.page]);
     if (ids.has(id)) throw new IndexError("duplicate_id", `Repeated result ID: ${id}.`);
     if (places.has(location)) throw new IndexError("duplicate_source", `Repeated source: ${location}.`);
     ids.add(id);
@@ -1468,7 +2101,7 @@ function readTheorems(root, file) {
   };
 }
 function extract(file, label, root = ".") {
-  if (!/^[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*\.tex$/.test(file) || !/^[a-zA-Z0-9:_.-]+$/.test(label)) {
+  if (!/^(?:(?!\.{1,2}\/)[^/\\:<>\x22|\x00-\x1f]+\/)*[^/\\:<>\x22|\x00-\x1f]+\.tex$/.test(file) || !/^[a-zA-Z0-9:_.-]+$/.test(label)) {
     throw new IndexError("source", "Use a relative .tex path and a literal LaTeX label.");
   }
   return { file, label, tex: readTheorems(root, file).select(label).tex };
@@ -1476,7 +2109,8 @@ function extract(file, label, root = ".") {
 function search(index, query = "") {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   return index.results.filter(({ id, title, question, assumptions, conclusion, idea, scope, source }) => {
-    const haystack = [id, title, question, assumptions, conclusion, idea, scope, source.label].join(" ").toLowerCase();
+    const key = "tex" in source ? source.label : source.locator;
+    const haystack = [id, title, question, assumptions, conclusion, idea, scope, key].join(" ").toLowerCase();
     return words.every((word) => haystack.includes(word));
   });
 }
@@ -1490,6 +2124,12 @@ function sourceReader(root) {
     return parsed;
   }
   function match({ id, source }) {
+    if (!("tex" in source)) {
+      throw new IndexError(
+        "reference_only",
+        `${id} has a reading reference without a TeX excerpt. Use check --index-only for structural checks.`
+      );
+    }
     const parsed = load(source.file);
     const block = parsed.select(source.label);
     if (block.tex !== source.tex) {
@@ -1507,8 +2147,17 @@ function locate(results, root = ".") {
     return { line, endLine: line + block.tex.split("\n").length - 1 };
   });
 }
+function formatReference(source) {
+  return source.page ? `${source.locator}, PDF page ${source.page}` : source.locator;
+}
+function guidePath(file) {
+  return file.split("/").map((part) => encodeURIComponent(part).replaceAll("(", "%28").replaceAll(")", "%29")).join("/");
+}
 function renderGuide(index, sourceBase = "") {
   const lines = ["# " + index.title, ""];
+  const doc = index.document;
+  if (doc && "url" in doc) lines.push(`[Read the paper](<${doc.url}>)`, "");
+  if (doc && "file" in doc) lines.push(`[Read the paper](${sourceBase}${guidePath(doc.file)})`, "");
   const multiple = index.results.length > 1;
   if (multiple) {
     for (const [i, result] of index.results.entries()) {
@@ -1519,33 +2168,26 @@ function renderGuide(index, sourceBase = "") {
   for (const item of index.results) {
     const src = item.source;
     if (multiple) lines.push(`<a name="result-${item.id}"></a>`, "");
-    lines.push("## " + item.title, "");
-    if (!multiple) lines.push(item.question, "");
-    lines.push(
-      "**Assumptions.** " + item.assumptions,
-      "",
-      "**Result.** " + item.conclusion,
-      "",
-      "**Scope.** " + item.scope,
-      "",
-      "<details>",
-      "<summary>Proof idea</summary>",
-      "",
-      item.idea,
-      "",
-      "</details>",
-      "",
-      "[Original statement](" + sourceBase + src.file + ") \xB7 `" + src.label + "`",
-      ""
-    );
+    lines.push("## " + (item.title ?? item.question), "");
+    if (!multiple && item.title && item.title !== item.question) lines.push(item.question, "");
+    lines.push("**Assumptions.** " + item.assumptions, "", "**Result.** " + item.conclusion, "");
+    if (item.scope) lines.push("**Scope.** " + item.scope, "");
+    if (item.idea) {
+      lines.push("<details>", "<summary>Proof idea</summary>", "", item.idea, "", "</details>", "");
+    }
+    if ("tex" in src) {
+      lines.push("[Original statement](" + sourceBase + guidePath(src.file) + ") \xB7 `" + src.label + "`", "");
+    } else {
+      lines.push("**Source.** " + formatReference(src), "");
+    }
   }
-  lines.push("## What was checked", "", index.verification, "");
+  if (index.verification) lines.push("## What was checked", "", index.verification, "");
   return lines.join("\n");
 }
 function checkIndex(options = {}) {
   const { guide, complete = false, indexOnly = false, workspace } = options;
-  if (indexOnly && (guide || complete || options.root || workspace)) {
-    throw new IndexError("options", "Index-only validation cannot check a root, guide or coverage.");
+  if (indexOnly && (complete || options.root || workspace)) {
+    throw new IndexError("options", "Index-only validation cannot check a source root or coverage.");
   }
   const file = options.index ?? "theorems.json";
   const path = workspace ? requireFile(() => inside(workspace, file), `No index at ${file}. Check the Action's index input.`) : resolve(file);
@@ -1591,6 +2233,7 @@ export {
   IndexError,
   checkIndex,
   extract,
+  formatReference,
   locate,
   parseIndex,
   readIndex,

@@ -1,103 +1,120 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Theorem index 0.1.0",
+  "title": "Theorem index",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "version",
     "title",
-    "verification",
-    "results",
-    "document"
+    "results"
   ],
   "properties": {
+    "$schema": {
+      "type": "string",
+      "pattern": "\\S"
+    },
     "version": {
-      "const": "0.1.0"
+      "enum": [
+        "0.1.0",
+        "0.2.0"
+      ]
     },
     "title": {
-      "type": "string",
-      "pattern": "\\S"
+      "$ref": "#/$defs/text"
+    },
+    "document": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/pin"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "url"
+          ],
+          "properties": {
+            "url": {
+              "type": "string",
+              "pattern": "^https://[^/\\s?#<>\\\\]+(?:[/?#][^\\s<>\\\\]*)?$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "file"
+          ],
+          "properties": {
+            "file": {
+              "type": "string",
+              "pattern": "^(?:(?!\\.{1,2}/)[^/\\\\:<>\\x22|\\x00-\\x1f]+/)*[^/\\\\:<>\\x22|\\x00-\\x1f]+\\.pdf$"
+            }
+          }
+        }
+      ]
     },
     "verification": {
-      "type": "string",
-      "pattern": "\\S"
+      "$ref": "#/$defs/text"
     },
     "results": {
       "type": "array",
       "minItems": 1,
       "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id",
-          "title",
-          "question",
-          "assumptions",
-          "conclusion",
-          "idea",
-          "scope",
-          "source"
-        ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9-]*$"
-          },
-          "title": {
-            "type": "string",
-            "pattern": "\\S"
-          },
-          "question": {
-            "type": "string",
-            "pattern": "\\S"
-          },
-          "assumptions": {
-            "type": "string",
-            "pattern": "\\S"
-          },
-          "conclusion": {
-            "type": "string",
-            "pattern": "\\S"
-          },
-          "idea": {
-            "type": "string",
-            "pattern": "\\S"
-          },
-          "scope": {
-            "type": "string",
-            "pattern": "\\S"
-          },
-          "source": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "file",
-              "label",
-              "tex"
-            ],
-            "properties": {
-              "file": {
-                "type": "string",
-                "pattern": "^[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*\\.tex$"
-              },
-              "label": {
-                "type": "string",
-                "pattern": "^[A-Za-z0-9:_.-]+$"
-              },
-              "tex": {
-                "type": "string",
-                "pattern": "\\S"
+        "$ref": "#/$defs/result"
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "version": {
+        "const": "0.1.0"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "document",
+      "verification"
+    ],
+    "properties": {
+      "document": {
+        "$ref": "#/$defs/pin"
+      },
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "title",
+            "idea",
+            "scope"
+          ],
+          "properties": {
+            "source": {
+              "type": "object",
+              "required": [
+                "file"
+              ],
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*\\.tex$"
+                }
               }
             }
           }
         }
       }
-    },
-    "$schema": {
+    }
+  },
+  "$defs": {
+    "text": {
       "type": "string",
       "pattern": "\\S"
     },
-    "document": {
+    "pin": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -112,6 +129,91 @@
         "revision": {
           "type": "string",
           "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "locator"
+      ],
+      "properties": {
+        "locator": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "tex": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "label",
+        "tex"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^(?:(?!\\.{1,2}/)[^/\\\\:<>\\x22|\\x00-\\x1f]+/)*[^/\\\\:<>\\x22|\\x00-\\x1f]+\\.tex$"
+        },
+        "label": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9:_.-]+$"
+        },
+        "tex": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "question",
+        "assumptions",
+        "conclusion",
+        "source"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "question": {
+          "$ref": "#/$defs/text"
+        },
+        "assumptions": {
+          "$ref": "#/$defs/text"
+        },
+        "conclusion": {
+          "$ref": "#/$defs/text"
+        },
+        "idea": {
+          "$ref": "#/$defs/text"
+        },
+        "scope": {
+          "$ref": "#/$defs/text"
+        },
+        "source": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/reference"
+            },
+            {
+              "$ref": "#/$defs/tex"
+            }
+          ]
         }
       }
     }
