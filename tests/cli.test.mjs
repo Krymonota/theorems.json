@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
   copyFileSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -15,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import { renderGuide } from "../dist/index.js";
 
 const cliPath = fileURLToPath(new URL("../dist/cli.js", import.meta.url));
+const actionPath = fileURLToPath(new URL("../dist/action.js", import.meta.url));
 const example = fileURLToPath(new URL("../examples/averages/", import.meta.url));
 const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
@@ -48,6 +51,19 @@ function invoke(entry, args, cwd, env = process.env) {
 
 function cli(workspace, ...args) {
   return invoke(cliPath, args, workspace);
+}
+
+function action(workspace, overrides = {}) {
+  const env = {
+    ...process.env,
+    GITHUB_WORKSPACE: workspace,
+    INPUT_INDEX: "theorems.json",
+    INPUT_ROOT: ".",
+    INPUT_GUIDE: "THEOREMS.md",
+    INPUT_COMPLETE: "true",
+    ...overrides,
+  };
+  return invoke(actionPath, [], workspace, env);
 }
 
 function assertSuccess(result) {
@@ -183,6 +199,82 @@ test("CLI failures have stable exit statuses and keep JSON errors off stdout", (
   assertFailure(cli(workspace, "show", "not-a-result"), 1);
   writeFileSync(indexPath, '{"title":"broken",');
   assertJsonError(cli(workspace, "list", "--json"), 1, "json");
+});
+
+test("Action checks the workspace and reports failures as GitHub annotations", (t) => {
+  const { workspace, source, guidePath } = fixture(t);
+  const good = action(workspace);
+  assertSuccess(good);
+  assert.match(good.stdout, /Checked 1 theorem/);
+  const previous = readFileSync(source, "utf8");
+  writeFileSync(source, previous.replace("nonempty", "empty"));
+  let bad = action(workspace);
+  assert.equal(bad.status, 1);
+  assert.match(bad.stdout, /^::error::/);
+  assert.match(bad.stdout, /review the changed theorem/);
+  writeFileSync(source, previous);
+  writeFileSync(guidePath, "Outdated guide");
+  bad = action(workspace);
+  assert.equal(bad.status, 1);
+  assert.match(bad.stdout, /::error::.*out of date/);
+  assert.equal(action(workspace, { INPUT_COMPLETE: "invalid" }).status, 1);
+});
+
+test("Action rejects external paths and symlinks for index, source, root and guide", (t) => {
+  const { temp, workspace, source, indexPath, guidePath } = fixture(t);
+  const outsideIndex = join(temp, "external.json");
+  const outsideGuide = join(temp, "external.md");
+  const outsideTex = join(temp, "external.tex");
+  copyFileSync(indexPath, outsideIndex);
+  copyFileSync(guidePath, outsideGuide);
+  copyFileSync(source, outsideTex);
+
+  for (const input of [
+    { INPUT_INDEX: "../external.json" },
+    { INPUT_INDEX: outsideIndex },
+    { INPUT_ROOT: ".." },
+    { INPUT_ROOT: temp },
+    { INPUT_GUIDE: "../external.md" },
+    { INPUT_GUIDE: outsideGuide },
+  ]) {
+    const rejected = action(workspace, input);
+    assert.equal(rejected.status, 1);
+    assert.match(rejected.stdout, /::error::.*outside the repository/);
+  }
+
+  symlinkSync(outsideIndex, join(workspace, "linked.json"), "file");
+  symlinkSync(outsideGuide, join(workspace, "linked.md"), "file");
+  symlinkSync(temp, join(workspace, "linked-root"), "dir");
+  for (const input of [
+    { INPUT_INDEX: "linked.json" },
+    { INPUT_ROOT: "linked-root" },
+    { INPUT_GUIDE: "linked.md" },
+  ]) {
+    const rejected = action(workspace, input);
+    assert.equal(rejected.status, 1);
+    assert.match(rejected.stdout, /::error::.*Symbolic link/);
+  }
+
+  rmSync(source);
+  symlinkSync(outsideTex, source, "file");
+  const rejected = action(workspace);
+  assert.equal(rejected.status, 1);
+  assert.match(rejected.stdout, /::error::.*Symbolic link/);
+});
+
+test("Action treats shell and workflow command syntax in an input path as data", (t) => {
+  const { workspace } = fixture(t);
+  const shellText = "$(touch injected)";
+  const injection = action(workspace, {
+    INPUT_INDEX: shellText + "%\n::warning::Injected\r\n::add-mask::secret",
+  });
+  assert.equal(injection.status, 1);
+  assert.equal(existsSync(join(workspace, "injected")), false);
+  const lines = injection.stdout.trimEnd().split(/\r?\n/);
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], /^::error::/);
+  assert.ok(lines[0].includes("%25%0A::warning::Injected%0D%0A::add-mask::secret"));
+  assert.equal(injection.stderr, "");
 });
 
 test("extract distinguishes TeX commands from escaped backslashes and comments", (t) => {

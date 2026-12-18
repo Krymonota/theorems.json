@@ -3,4 +3,3 @@ node_modules/
 .build/
 dist/cli.js
 dist/index.d.ts
-dist/index.js

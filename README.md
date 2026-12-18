@@ -62,6 +62,18 @@ to copy the original statement and record the Git revision of the paper.
 Save the index as `theorems.json` in the paper repository.
 
 The [command line guide](docs/cli.md) covers local installation, search,
-JSON output and generating `THEOREMS.md`.
+JSON output and generating `THEOREMS.md`. The [GitHub Action](docs/action.md)
+runs the same checks on a pull request.
 
-[Specification](SPECIFICATION.md) · [JSON Schema](schema/theorems.schema.json) · [License](LICENSE)
+[Specification](SPECIFICATION.md) · [JSON Schema](schema/theorems.schema.json) · [Contributing](CONTRIBUTING.md)
+
+## Related formats
+
+[CITATION.cff](https://citation-file-format.github.io/) tells readers how
+to cite the paper. [Literature Links](https://github.com/mathlib-initiative/literature-links)
+can connect a passage to a Lean declaration.
+[formalization.yaml](https://github.com/mathlib-initiative/formalization.yaml)
+describes the origin and scope of a formalization. You can index a theorem
+even if its only proof is on paper.
+
+[Changes](CHANGELOG.md) · [License](LICENSE)

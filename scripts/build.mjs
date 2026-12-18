@@ -38,7 +38,7 @@ await build({
 });
 await build({
   ...options,
-  entryPoints: ["src/cli.ts"],
+  entryPoints: ["src/action.ts", "src/cli.ts"],
   external: ["./index.js"],
 });
 await chmod("dist/cli.js", 0o755);

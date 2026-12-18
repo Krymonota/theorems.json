@@ -50,10 +50,10 @@ and references in the original paper before using the result.
 
 ## What a successful check means
 
-The schema checks shape and required fields. The [CLI](docs/cli.md) also
-rejects duplicate keys, IDs and source
-locations. By default it compares each excerpt with a local TeX file.
-It does not fetch a commit, resolve macros, check proofs or certify that
+The schema checks shape and required fields. The [CLI](docs/cli.md) and
+[Action](docs/action.md) also reject duplicate keys, IDs and source
+locations. By default they compare each excerpt with a local TeX file.
+They do not fetch a commit, resolve macros, check proofs or certify that
 the prose is equivalent to the theorem. Check the Git revision separately.
 
 The scanner recognizes literal, non-nested theorem environments with

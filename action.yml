@@ -1,0 +1,18 @@
+name: Check a theorem index
+description: Compare a theorem index with local LaTeX statements and an optional Markdown guide.
+inputs:
+  index:
+    description: Path to the JSON index relative to the checkout.
+    default: theorems.json
+  root:
+    description: Source directory relative to the checkout.
+    default: "."
+  guide:
+    description: Also compare this Markdown file relative to the source directory.
+    required: false
+  complete:
+    description: Require every literal theorem in paper/*.tex under the source directory.
+    default: "false"
+runs:
+  using: node24
+  main: dist/action.js
