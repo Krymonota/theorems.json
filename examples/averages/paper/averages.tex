@@ -1,0 +1,22 @@
+\documentclass{article}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\begin{theorem}\label{pooled-mean}
+Two nonempty groups of observations have sizes $m$ and $n$ and
+arithmetic means $a$ and $b$. Give each observation equal weight.
+The mean of all observations is
+\[
+  \frac{ma+nb}{m+n}.
+\]
+This equals $(a+b)/2$ exactly when the groups have the same size
+or the same mean.
+\end{theorem}
+
+The groups contribute $ma$ and $nb$ to the sum of all $m+n$
+observations. Dividing the sum by the count gives the formula.
+Subtracting $(a+b)/2$ from it gives
+\[
+  \frac{(m-n)(a-b)}{2(m+n)},
+\]
+which vanishes exactly in the two cases stated.
+\end{document}
