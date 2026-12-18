@@ -1,5 +1,13 @@
 # Using the command line
 
+With Node.js 24 or later, use the [npm package](https://www.npmjs.com/package/@krymonota/theorems-json).
+For a specific version, include its number in the install command.
+
+```sh
+npm install --global --ignore-scripts @krymonota/theorems-json@1.0.0
+theorems --version
+```
+
 To use a [release](https://github.com/Krymonota/theorems.json/releases/latest),
 download the archive and `SHA256SUMS`. Compare the archive's SHA-256 hash
 with the matching line in `SHA256SUMS`. Install the local archive as

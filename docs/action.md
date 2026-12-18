@@ -8,10 +8,10 @@ require a registry token.
 
 For a workflow in this repository, check out the code before running
 `uses: ./`. The [test workflow](../.github/workflows/check.yml) includes
-a working example. To use the Action from another repository, pin an
-accessible revision of the toolkit. Replace `FULL_COMMIT_SHA` with a
-reviewed 40-character commit ID. The following example assumes exact
-LaTeX excerpts, a generated guide and complete coverage of `paper/*.tex`.
+a working example. The workflow below pins the Action to the
+[version 1.0.0 commit](https://github.com/Krymonota/theorems.json/tree/0dce600b24485f4f8bdba843d2f15c8df593db7a).
+It checks exact LaTeX excerpts, a generated guide and complete coverage
+of the theorem environments in `paper/*.tex`.
 
 ```yaml
 name: Check theorems
@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: Krymonota/theorems.json@FULL_COMMIT_SHA
+      - uses: Krymonota/theorems.json@0dce600b24485f4f8bdba843d2f15c8df593db7a # v1.0.0
         with:
           guide: THEOREMS.md
           complete: "true"

@@ -58,10 +58,17 @@ a proof idea, limits on reuse or an exact source revision.
 
 ## Try it locally
 
-Use Node.js 24 or later. To install the CLI without a registry account,
-download the `.tgz` archive from the [latest release](https://github.com/Krymonota/theorems.json/releases/latest)
+With Node.js 24 or later, install the [npm package](https://www.npmjs.com/package/@krymonota/theorems-json)
+and run the command in a directory containing a `theorems.json` file.
+
+```sh
+npm install --global --ignore-scripts @krymonota/theorems-json
+theorems list
+```
+
+You can also download the `.tgz` archive from the [latest release](https://github.com/Krymonota/theorems.json/releases/latest)
 and install it with `npm install --global --ignore-scripts ./NAME.tgz`,
-replacing `NAME.tgz` with the downloaded filename.
+using the name of the downloaded file.
 
 To run the examples from a checkout with pnpm, use
 
