@@ -36,4 +36,32 @@ A reader can check both the rule and its limits in the original paper.
 
 [Read the generated guide](examples/averages/) · [Inspect the proof](examples/averages/paper/averages.tex) · [Both introductory examples](examples/)
 
+## Try the command line
+
+Use Node.js 24 and pnpm from a checkout of this repository.
+Build once, then try these commands on the example.
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm build
+node dist/cli.js list --index examples/averages/theorems.json --query average
+node dist/cli.js show pooled-mean --index examples/averages/theorems.json
+node dist/cli.js check --index examples/averages/theorems.json --root .
+```
+
+The last three commands find a question, show the answer and
+its source, then compare the quoted theorem with the local TeX.
+A reader still needs to check the summary and the proof.
+
+## Add an index to a paper
+
+Start with [one complete entry](examples/averages/theorems.json).
+Choose a theorem and write the question a reader might ask. Record
+its assumptions, conclusion, proof idea and limits. Use `theorems extract`
+to copy the original statement and record the Git revision of the paper.
+Save the index as `theorems.json` in the paper repository.
+
+The [command line guide](docs/cli.md) covers local installation, search,
+JSON output and generating `THEOREMS.md`.
+
 [Specification](SPECIFICATION.md) · [JSON Schema](schema/theorems.schema.json) · [License](LICENSE)

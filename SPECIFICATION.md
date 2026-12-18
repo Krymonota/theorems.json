@@ -47,3 +47,22 @@ The pair of file and label must be unique. For a concrete example see
 [the index](examples/minimal/theorems.json) beside [the source](examples/minimal/paper/example.tex).
 The guide can omit secondary conclusions. Check the surrounding definitions
 and references in the original paper before using the result.
+
+## What a successful check means
+
+The schema checks shape and required fields. The [CLI](docs/cli.md) also
+rejects duplicate keys, IDs and source
+locations. By default it compares each excerpt with a local TeX file.
+It does not fetch a commit, resolve macros, check proofs or certify that
+the prose is equivalent to the theorem. Check the Git revision separately.
+
+The scanner recognizes literal, non-nested theorem environments with
+unique labels. A theorem can contain a separately labelled equation.
+The scanner skips line comments and respects escaped backslashes and
+percent signs. It does not interpret verbatim environments, conditionals
+or macro expansions. Avoid these around the indexed commands.
+
+The optional guide check compares Markdown after normalizing line endings.
+Complete coverage is a separate option for projects that index every
+theorem directly in `paper/*.tex`. Treat third-party TeX and Markdown as
+untrusted input.

@@ -1,0 +1,262 @@
+import { lstatSync, readFileSync, readdirSync, realpathSync } from "node:fs";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { visit } from "jsonc-parser";
+import validate from "index-validator";
+
+export const version = PACKAGE_VERSION;
+
+export interface Source {
+  file: string;
+  label: string;
+  tex: string;
+}
+
+export interface Result {
+  id: string;
+  title: string;
+  question: string;
+  assumptions: string;
+  conclusion: string;
+  idea: string;
+  scope: string;
+  source: Source;
+}
+
+export interface TheoremIndex {
+  version: string;
+  title: string;
+  document: { repository: string; revision: string };
+  verification: string;
+  results: Result[];
+  $schema?: string;
+}
+
+export class IndexError extends Error {
+  constructor(public readonly code: string, message: string) {
+    super(message);
+  }
+}
+
+export function schema(): object {
+  return JSON.parse(readFileSync(new URL("../schema/theorems.schema.json", import.meta.url), "utf8"));
+}
+
+function uniqueKeys(text: string): void {
+  // JSON.parse alone silently keeps the last value for a repeated key.
+  const stack: Set<string>[] = [];
+  visit(text, {
+    onObjectBegin() { stack.push(new Set()); },
+    onObjectProperty(key, _offset, _length, line) {
+      const current = stack.at(-1)!;
+      if (current.has(key)) {
+        throw new IndexError("duplicate_key", `Line ${line + 1}: repeated key ${JSON.stringify(key)}.`);
+      }
+      current.add(key);
+    },
+    onObjectEnd() { stack.pop(); },
+  });
+}
+
+export function parseIndex(text: string): TheoremIndex {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+    uniqueKeys(text);
+  } catch (error) {
+    if (error instanceof IndexError) throw error;
+    throw new IndexError("json", "Expected a UTF-8 JSON document with no comments or trailing commas.");
+  }
+  if (!validate(data)) {
+    const issue = validate.errors![0]!;
+    const extra = issue.params.additionalProperty;
+    throw new IndexError("schema",
+      `${issue.instancePath || "/"} ${issue.message}${extra ? " (" + extra + ")" : ""}.`);
+  }
+  const index = data as TheoremIndex;
+  const ids = new Set<string>();
+  const places = new Set<string>();
+  for (const result of index.results) {
+    const { id, source } = result;
+    const location = `${source.file}#${source.label}`;
+    if (ids.has(id)) throw new IndexError("duplicate_id", `Repeated result ID: ${id}.`);
+    if (places.has(location)) throw new IndexError("duplicate_source", `Repeated source: ${location}.`);
+    ids.add(id);
+    places.add(location);
+  }
+  return index;
+}
+
+function readText(path: string): string {
+  if (!lstatSync(path).isFile()) {
+    throw new IndexError("path", `Expected a regular file: ${path}.`);
+  }
+  return new TextDecoder("utf-8", { fatal: true }).decode(readFileSync(path)).replace(/\r\n?/g, "\n");
+}
+
+// Reject symlinks at every level, including directories used for coverage checks.
+function inside(root: string, file: string): string {
+  const base = realpathSync(root);
+  const rel = relative(base, resolve(base, file));
+  if (isAbsolute(file) || isAbsolute(rel) || rel === ".." || rel.startsWith(".." + sep)) {
+    throw new IndexError("path", `Path outside the repository: ${file}.`);
+  }
+  let path = base;
+  for (const part of rel.split(sep)) {
+    path = join(path, part);
+    if (lstatSync(path).isSymbolicLink()) {
+      throw new IndexError("path", `Symbolic link in path: ${file}.`);
+    }
+  }
+  return path;
+}
+
+export function readIndex(path = "theorems.json"): TheoremIndex {
+  return parseIndex(readText(path));
+}
+
+interface Block {
+  start: number;
+  tex: string;
+}
+
+function readTheorems(root: string, file: string) {
+  const text = readText(inside(root, file));
+  const parts: Block[] = [];
+  const labels = new Map<string, Block | null>();
+  let current: Block | undefined;
+
+  // Consume escaped backslashes and percent signs first. Comments may
+  // contain commands. Keep offsets into the original for verbatim quotes.
+  const tokens = /\\\\|\\%|%[^\n]*|\\begin\{theorem\}|\\end\{theorem\}|\\label\{([a-zA-Z0-9:_.-]+)\}/g;
+  for (const match of text.matchAll(tokens)) {
+    const [token, label] = match;
+    if (label) {
+      // A theorem may contain a separately labelled equation.
+      labels.set(label, labels.has(label) ? null : current ?? null);
+    } else if (token === "\\begin{theorem}") {
+      if (current) throw new IndexError("tex", `Nested theorem in ${file}.`);
+      current = { start: match.index, tex: "" };
+    } else if (token === "\\end{theorem}") {
+      if (!current) throw new IndexError("tex", `Unmatched end of theorem in ${file}.`);
+      current.tex = text.slice(current.start, match.index + token.length);
+      parts.push(current);
+      current = undefined;
+    }
+  }
+  if (current) throw new IndexError("tex", `Unclosed theorem in ${file}.`);
+  return {
+    parts,
+    select(label: string) {
+      const part = labels.get(label);
+      if (!part) {
+        throw new IndexError("label", `Expected one label ${label} inside a theorem in ${file}.`);
+      }
+      return part;
+    },
+    line(part: Block) {
+      return text.slice(0, part.start).split("\n").length;
+    },
+  };
+}
+
+export function extract(file: string, label: string, root = "."): Source {
+  if (!/^[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*\.tex$/.test(file) ||
+      !/^[a-zA-Z0-9:_.-]+$/.test(label)) {
+    throw new IndexError("source", "Use a relative .tex path and a literal LaTeX label.");
+  }
+  return { file, label, tex: readTheorems(root, file).select(label).tex };
+}
+
+export function search(index: TheoremIndex, query = ""): Result[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  return index.results.filter(({id, title, question, assumptions, conclusion, idea, scope, source}) => {
+    const haystack = [id, title, question, assumptions, conclusion, idea, scope, source.label]
+      .join(" ").toLowerCase();
+    return words.every(word => haystack.includes(word));
+  });
+}
+
+export function renderGuide(index: TheoremIndex, sourceBase = ""): string {
+  const lines = ["# " + index.title, ""];
+  const multiple = index.results.length > 1;
+  if (multiple) {
+    for (const [i, result] of index.results.entries()) {
+      lines.push(`${i + 1}. [${result.question}](#result-${result.id})`);
+    }
+    lines.push("");
+  }
+  for (const item of index.results) {
+    const src = item.source;
+    if (multiple) lines.push(`<a name="result-${item.id}"></a>`, "");
+    lines.push("## " + item.title, "");
+    if (!multiple) lines.push(item.question, "");
+    lines.push(
+      "**Assumptions.** " + item.assumptions, "",
+      "**Result.** " + item.conclusion, "",
+      "**Scope.** " + item.scope, "",
+      "<details>", "<summary>Proof idea</summary>", "", item.idea, "", "</details>", "",
+      "[Original statement](" + sourceBase + src.file + ") · \`" + src.label + "\`", ""
+    );
+  }
+  lines.push("## What was checked", "", index.verification, "");
+  return lines.join("\n");
+}
+
+export interface CheckOptions {
+  index?: string;
+  root?: string;
+  guide?: string;
+  complete?: boolean;
+  indexOnly?: boolean;
+  /** When set, confine every input including the index to this checkout. */
+  workspace?: string;
+}
+
+export function checkIndex(options: CheckOptions = {}) {
+  const { guide, complete = false, indexOnly = false, workspace } = options;
+  if (indexOnly && (guide || complete || options.root || workspace)) {
+    throw new IndexError("options", "Index-only validation cannot check a root, guide or coverage.");
+  }
+  const file = options.index ?? "theorems.json";
+  const path = workspace ? inside(workspace, file) : resolve(file);
+  const index = readIndex(path);
+  const root = workspace
+    ? inside(workspace, options.root ?? ".")
+    : resolve(options.root ?? dirname(path));
+  const checked = new Set<Block>();
+  const cache = new Map<string, ReturnType<typeof readTheorems>>();
+  function load(file: string) {
+    const cached = cache.get(file);
+    if (cached) return cached;
+    const parsed = readTheorems(root, file);
+    cache.set(file, parsed);
+    return parsed;
+  }
+  if (!indexOnly) {
+    for (const { id, source } of index.results) {
+      const block = load(source.file).select(source.label);
+      if (block.tex !== source.tex) {
+        throw new IndexError("stale_source", `${id}: review the changed theorem at ${source.file}#${source.label}.`);
+      }
+      if (checked.has(block)) throw new IndexError("duplicate_source", `${id}: theorem already indexed.`);
+      checked.add(block);
+    }
+  }
+  if (complete) {
+    const paper = inside(root, "paper");
+    for (const file of readdirSync(paper).sort()) {
+      if (!file.endsWith(".tex")) continue;
+      const name = "paper/" + file;
+      const parsed = load(name);
+      for (const block of parsed.parts) {
+        if (!checked.has(block)) {
+          throw new IndexError("unlisted", `Unlisted theorem in ${name} at line ${parsed.line(block)}.`);
+        }
+      }
+    }
+  }
+  if (guide && readText(inside(root, guide)) !== renderGuide(index)) {
+    throw new IndexError("stale_guide", `${guide} is out of date. Regenerate it with theorems render.`);
+  }
+  return { ok: true, results: index.results.length, sources: !indexOnly, complete, guide: guide ?? null };
+}

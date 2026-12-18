@@ -1,0 +1,6 @@
+minimumReleaseAge: 720
+minimumReleaseAgeStrict: true
+blockExoticSubdeps: true
+strictDepBuilds: true
+allowBuilds:
+  esbuild: false
