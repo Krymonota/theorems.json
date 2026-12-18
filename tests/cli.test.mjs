@@ -61,6 +61,7 @@ function action(workspace, overrides = {}) {
     INPUT_ROOT: ".",
     INPUT_GUIDE: "THEOREMS.md",
     INPUT_COMPLETE: "true",
+    INPUT_INDEX_ONLY: "false",
     ...overrides,
   };
   return invoke(actionPath, [], workspace, env);
@@ -421,4 +422,21 @@ test("blind exercises reveal only facts and claims, never the answer key", t => 
   delete item.cases;
   writeFileSync(indexPath, JSON.stringify(index));
   assert.deepEqual(JSON.parse(cli(workspace, "cases", item.id, "--json").stdout), []);
+});
+
+test("the Action checks reading references only on explicit request", t => {
+  const { workspace, index, indexPath, guidePath } = fixture(t);
+  index.results[0].source = { locator: "Theorem 1", page: 1 };
+  writeFileSync(indexPath, JSON.stringify(index));
+  writeFileSync(guidePath, renderGuide(index));
+  const options = { INPUT_INDEX_ONLY: "true", INPUT_COMPLETE: "false" };
+  assert.equal(action(workspace, { INPUT_COMPLETE: "false" }).status, 1);
+  const result = action(workspace, options);
+  assertSuccess(result);
+  assert.match(result.stdout, /No source text was checked/);
+  assert.equal(action(workspace, { INPUT_INDEX_ONLY: "true" }).status, 1);
+  assert.equal(action(workspace, { INPUT_INDEX_ONLY: "yes" }).status, 1);
+  assert.equal(action(workspace, { ...options, INPUT_GUIDE: "../outside" }).status, 1);
+  writeFileSync(guidePath, "An old guide");
+  assert.equal(action(workspace, options).status, 1);
 });

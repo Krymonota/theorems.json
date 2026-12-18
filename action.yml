@@ -1,5 +1,5 @@
 name: Check a theorem index
-description: Compare a theorem index with local LaTeX statements and an optional Markdown guide.
+description: Check a theorem index, quoted LaTeX statements and an optional Markdown guide.
 inputs:
   index:
     description: Path to the JSON index relative to the checkout.
@@ -10,6 +10,9 @@ inputs:
   guide:
     description: Also compare this Markdown file relative to the source directory.
     required: false
+  index_only:
+    description: Check structure and any requested guide without comparing TeX sources.
+    default: "false"
   complete:
     description: Require every literal theorem in paper/*.tex under the source directory.
     default: "false"

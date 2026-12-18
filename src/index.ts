@@ -325,7 +325,7 @@ export interface CheckOptions {
 
 export function checkIndex(options: CheckOptions = {}) {
   const { guide, complete = false, indexOnly = false, workspace } = options;
-  if (indexOnly && (complete || options.root || workspace)) {
+  if (indexOnly && (complete || (options.root && !workspace))) {
     throw new IndexError("options", "Index-only validation cannot check a source root or coverage.");
   }
   const file = options.index ?? "theorems.json";
