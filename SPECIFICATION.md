@@ -43,5 +43,7 @@ moving or renumbering a result. Give a materially different claim a new ID.
 | `source.label` | Unique LaTeX label in that file. |
 | `source.tex` | Entire literal block from the opening theorem command through its closing command, using LF line endings. |
 
-The pair of file and label must be unique. Check the surrounding
-definitions and references before applying a result.
+The pair of file and label must be unique. For a concrete example see
+[the index](examples/minimal/theorems.json) beside [the source](examples/minimal/paper/example.tex).
+The guide can omit secondary conclusions. Check the surrounding definitions
+and references in the original paper before using the result.

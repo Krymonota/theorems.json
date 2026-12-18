@@ -1,0 +1,26 @@
+{
+  "version": "0.1.0",
+  "title": "Squaring before or after averaging",
+  "verification": "The difference of the two expressions is computed directly in the source. There is no formal proof.",
+  "results": [
+    {
+      "id": "mean-square",
+      "title": "The cost of averaging first",
+      "question": "Can averaging two readings before squaring increase the result?",
+      "assumptions": "Both readings are real numbers and carry equal weight.",
+      "conclusion": "The square of the mean is at most the mean of the squares. Equality holds exactly when the readings agree.",
+      "idea": "Subtract. The gap is one quarter of the squared difference. For 2 and 4 the two values are 9 and 10.",
+      "scope": "The inequality gives no positive lower bound on the gap for distinct readings. They may be arbitrarily close.",
+      "source": {
+        "file": "examples/minimal/paper/example.tex",
+        "label": "mean",
+        "tex": "\\begin{theorem}\\label{mean}\nFor any real numbers $x$ and $y$,\n\\[\n  ((x+y)/2)^2 \\le (x^2+y^2)/2.\n\\]\nEquality holds exactly when $x=y$.\n\\end{theorem}"
+      }
+    }
+  ],
+  "document": {
+    "repository": "https://github.com/Krymonota/theorems.json",
+    "revision": "73d20c68074606eb6acf08847971e171ef5344dc"
+  },
+  "$schema": "../../schema/theorems.schema.json"
+}
