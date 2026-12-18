@@ -131,6 +131,30 @@ and 2 means invalid command usage. With `--json`, errors go to standard
 error as one object with `error.code` and `error.message`.
 The commands do not execute TeX or make network requests.
 
+## Writing formulas for GitHub
+
+A guide can pass `theorems check --guide THEOREMS.md` and still show a
+math error on GitHub. The check compares Markdown. GitHub processes
+that Markdown before MathJax sees the formula.
+
+In summaries and cases, use `\lt` and `\gt` for strict inequalities.
+For braces after `\left` and `\right`, use `\lbrace` and `\rbrace`.
+Otherwise the Markdown step can turn `<` into `&lt;` or strip the
+backslash from `\{`.
+
+In `theorems.json`, double each backslash as usual for a JSON string.
+
+```json
+{
+  "assumptions": "Let $0 \\lt x \\lt 1$ and $y \\gt 1$.",
+  "conclusion": "Then $\\min\\left\\lbrace x,y\\right\\rbrace=x$."
+}
+```
+
+The generated Markdown uses single backslashes, as in `$y \gt 1$`.
+Regenerate the guide and preview it on GitHub. Keep `source.tex`
+exactly as extracted from the paper.
+
 ## Use the library
 
 ```js

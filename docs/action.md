@@ -50,5 +50,6 @@ Omit `complete` when the index covers only selected results. Omit
 `guide` if you do not maintain a generated Markdown file. Paths must
 stay inside the checkout and cannot contain symbolic links.
 
-A passing check says nothing about the mathematical validity of a proof.
+The Action compares guide text. Preview [formulas on GitHub](cli.md#writing-formulas-for-github)
+separately. A passing check says nothing about the mathematical validity of a proof.
 The [specification](../SPECIFICATION.md) describes the LaTeX subset.

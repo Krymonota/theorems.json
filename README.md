@@ -84,7 +84,9 @@ These two [worked examples](examples/) include LaTeX. The first example
 command lists both questions with their source lines. The next shows
 one answer and its original statement. The last checks the quoted text.
 
-See [installation and usage](docs/cli.md) or [the GitHub Action](docs/action.md).
+See [installation and usage](docs/cli.md),
+[writing formulas for GitHub](docs/cli.md#writing-formulas-for-github)
+or [the GitHub Action](docs/action.md).
 
 ## Related formats
 
